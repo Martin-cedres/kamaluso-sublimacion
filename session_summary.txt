@@ -2332,3 +2332,59 @@ DESPLIEGUE A PRODUCCIÓN: REGLAS Y COSTOS DE ENVÍO (CORREO, COTMI, DAC)
      - **Google Business Profile (`Kamaluso`, `Ramón Massini 136`, código `11101228277303194752`):** Google rechazó cambiar la categoría principal a `Tienda de manualidades` por *"cambios significativos en la identidad de tu empresa"*. Se mantuvo `Servicio de impresión digital` como **Categoría principal** y se agregó **`Tienda de manualidades`** como **Categoría adicional**, quedando **aprobada y publicada** al instante.
      - **Google Merchant Center (`632165118` — `www.kamaluso.com`):** Actualizado el feed `PRODUCTS SOURCE 3` (`10794852377`): **28 productos actualizados**, **2 productos nuevos agregados**, **0 problemas de archivo**.
      - **Hallazgo de vinculación cruzada entre cuentas:** La ficha `Kamaluso` en Google Business Profile está vinculada actualmente a otro Business Manager (`om-4028187473771763328` / Merchant Center `5687827854`, sin acceso desde `martinfernandocedres@gmail.com`), mientras que la subcuenta `632165118` tiene vinculada en `Stores` a `Inmobiliaria Montaño`, y la alerta *"Corrige los detalles del producto"* en Google Search apunta a la subcuenta `5847234656` (`Inmobiliaria Montaño`, con 24 inmuebles rechazados por envío/moneda).
+
+
+[2026-11-29 23:44] Fábrica de Libros V3 (Motor Editorial + QA Automático + Libro Piloto 108 págs + Exportación Drive):
+- **Proyecto independiente:** `C:\Users\LENOVO\Desktop\Fabrica-Libros\` (Node.js + TypeScript estricto, `puppeteer-core`, `pdf-lib`, `pdfjs-dist`, `express`).
+- **Motor Editorial (`src/core/types.ts`, `config.ts`, `illustrations.ts`, `templates/styles.ts`, `templates/renderers.ts`, `templates/agenda2027.ts`, `pdf-engine.ts`):**
+  * 6 plantillas reutilizables (`doble-pagina-infantil`, `humor-divulgacion`, `memorias-diario`, `actividades-pasatiempos`, `agenda-2027` con feriados de Uruguay, `guia-recetario`).
+  * Libro completo ensamblado en A4 (`01_libro_completo_A4.pdf`: Tapa + Retiro + Páginas numeradas espejadas con índice automático real + Retiro + Contratapa) e imposición 2×hoja corte y apilado (`02_libro_2up_corte_y_apilado.pdf`), además de tapas sueltas A4 (`03_tapas_sueltas_A4.pdf`, `03b_tapas_sueltas_espejado_sublimacion.pdf`) y pliego extendido con cálculo automático de lomo cuadrado en 80g (`04_pliego_tapa_lomo_contratapa.pdf`, `6.1 mm`).
+  * Fondo 100% blanco en interiores con personajes coloridos integrados mediante contenedores acotados y `mix-blend-mode: multiply`, compaginación par=izquierda / impar=derecha al abrir el libro y modo sin marca/firma (`author`/`imprint` vacíos).
+- **Validador Editorial Automático (`src/core/qa-auditor.ts`):**
+  * `auditDomLayout`: verifica 0 desbordes verticales/horizontales, 0 imágenes rotas o fuera de su contenedor y 0 superposiciones antes de imprimir a PDF.
+  * `auditFinalPdfs`: verifica dimensiones, múltiplo de 4, ausencia de páginas interiores vacías, 0 marcadores sin resolver, 0 `"000"` en el Índice, correspondencia exacta Índice ↔ Página, paridad par/impar y ausencia de marcas prohibidas antes de exportar a Google Drive, generando `REPORTE_QA_EDITORIAL.txt`.
+- **Libro Piloto (`books/la-ley-de-murphy-para-ninos/`):** *"La Ley de Murphy para Niños"* (46 temas de doble página en español rioplatense, 9 ilustraciones generadas en `assets/`, Guía para padres, Bienvenida, Índice 2 págs, 5 Reglas, Mi Laboratorio, Diploma personalizable y Cierre = **108 páginas**, **0 incidencias** de QA).
+- **Mini-Studio Local (`src/studio/server.ts`, `http://localhost:4321`) & Skill Global:** Smoke test `200 OK` en `/api/books`; skill reutilizable guardada en `C:\Users\LENOVO\.gemini\config\skills\fabrica-de-libros\SKILL.md`.
+- **Verificación y Exportación:** `npm run typecheck` (código `0`), compilación completa con QA editorial aprobado (`0` incidencias en 108/108 páginas), inspección visual de vistas previas y exportación directa a `I:\Mi unidad\Fabrica de Libros\Libros\la-ley-de-murphy-para-ninos\`.
+[2026-11-30 00:00] QA Coherencia Editorial: Agregado `auditContentCoherence` (`src/core/qa-auditor.ts`) y checklist de orden, promesas y referencias cruzadas en `fabrica-de-libros/SKILL.md`; verificado en `la-ley-de-murphy-para-ninos` (3 capas APROBADO, 0 incidencias).
+[2026-11-30 01:02] Agendas Bíblicas 2027 Uruguay (3 Formatos Completos + Exportación a Drive):
+- **Estética y contenido:** Portada y contratapa botánica en acuarela a color (sin marca ni firma, con recuadro blanco reservado para el nombre del dueño), interiores 100% sobre fondo blanco con ilustraciones botánicas en acuarela (`books/shared-assets/agenda-biblica-2027/`), versículos de dominio público Reina-Valera 1909 (`src/core/templates/biblical-data.ts`), calendario 2027 y 2028, tabla oficial de feriados Uruguay 2027 con corrimientos Ley 16.805, plan de lectura de los 66 libros, metas, oraciones, 12 portadas y planificadores mensuales, notas de prédicas y directorio.
+- **Formatos compilados, auditados (0 incidencias en las 3 capas de QA) y exportados a `I:\Mi unidad\Fabrica de Libros\Agendas-2027\`:**
+  * `agenda-biblica-2027-semanal`: **152 páginas** (lomo 80g: **8.4 mm**, 38 hojas 2-up).
+  * `agenda-biblica-2027-dos-dias`: **236 páginas** (lomo 80g: **12.8 mm**, 59 hojas 2-up).
+  * `agenda-biblica-2027-un-dia` (365 días, Lun–Vie 1 pág + Sáb/Dom juntos): **364 páginas** (lomo 80g: **19.5 mm**, 91 hojas 2-up).
+
+## 2026-11-30 01:52 — Corrección Plan de Lectura Bíblica (Págs. 10–11) en Agendas Bíblicas 2027
+- **Rediseño Págs. 10–11 (`agenda2027.ts`, `styles.ts`):** Se reemplazaron los 5 cuadraditos sin etiqueta (`mini-box`) y la grilla `1fr 1fr` que desbordaba a la derecha por columnas `minmax(0, 1fr)` con encabezados `LEÍDO · LIBRO | AVANCE (CAP.)`, 1 casillero claro por libro (`.book-check-box`) y línea `____ / N` para anotar el capítulo alcanzado, más instrucción explícita al pie.
+- **QA y Previews (`qa-auditor.ts`, `pdf-engine.ts`):** Se añadió detección automática `CHILD_HORIZONTAL_SPILL` respecto al margen interior de cada `<section>` y se incorporó la página 11 (`plan-lectura-nt`) a las capturas `--preview-pages`.
+- **Validación y Drive:** `npm run typecheck` OK (exit 0). Reconstruidas y aprobadas con 0 incidencias las 3 variantes en Google Drive (`I:\Mi unidad\Fabrica de Libros\Agendas-2027\`): `agenda-biblica-2027-semanal` (152 págs), `agenda-biblica-2027-dos-dias` (236 págs) y `agenda-biblica-2027-un-dia` (364 págs), con inspección visual confirmada de `preview_p010.png` y `preview_p011.png`.
+
+
+## 2026-12-03 14:48 — Sistema de Aviso de Alta Demanda (Popup + Barra Superior + Control Admin)
+- **Orquestación Multi-Agente (`backend-architect`, `ux-storefront`, `admin-engineer`):**
+  * `src/types/index.ts`, `src/lib/site-notice.ts`, `data/site-notice.json`, `src/lib/site-notice-server.ts`, `src/app/api/site-notice/route.ts`: Persistencia híbrida (Vercel Blob `data/site-notice.json` + fallback local) con revalidación ISR (`revalidateTag("site-notice")`), copy Opción B por defecto y protección admin (`401` sin sesión).
+  * `src/components/notice/DemandPopupModal.tsx`, `DemandTopBar.tsx`, `SiteNoticeExperience.tsx`, `src/app/globals.css`, `src/app/layout.tsx`: Barra superior estética no sticky + popup modal editorial con delay de 1.6s, cooldown configurable en `localStorage`, CTA catálogo + CTA WhatsApp y exclusión automática en `/checkout` y `/admin*`.
+  * `src/components/admin/SiteNoticePanel.tsx`, `src/app/admin/page.tsx`: Pestaña **Aviso Web** con interruptor maestro de 1 clic (`ON`/`OFF`), switches independientes para popup/barra, vista previa en vivo y edición completa de textos y frecuencia.
+- **Verificación:** `npx tsc --noEmit` (exit 0), `npm run build` (exit 0, 80/80 páginas estáticas/ISR generadas), y smoke test HTTP sobre `next start` (`GET /api/site-notice` 200 OK, `PUT` sin sesión `401`, `/` renderiza barra superior y `/checkout` excluye el aviso).
+
+## 2026-12-03 15:10 — Endurecimiento Responsive, Remoción de WhatsApp y Popup en Cada Ingreso
+- **Ajustes UI/UX y Copy (`DemandPopupModal.tsx`, `DemandTopBar.tsx`, `SiteNoticePanel.tsx`):**
+  * Removidos los botones de WhatsApp del popup y de la barra superior, junto con sus campos de configuración en `/admin`.
+  * Endurecido el diseño responsive del popup (`max-h-[calc(100dvh-1.5rem)]`, scroll interno `overscroll-contain`, compactado en móvil) y de la barra superior (`overflow-x-hidden`, badge oculto en `<640px`, una línea en `lg+`).
+- **Frecuencia en Cada Ingreso (`src/lib/site-notice.ts`, `data/site-notice.json`, `SiteNoticeExperience.tsx`):**
+  * Configurado `cooldownHours: 0` por defecto ("Cada vez que ingresa a la página") con `hasAutoOpenedRef` para que aparezca siempre al ingresar/recargar, sin reabrirse en navegación interna SPA dentro de la misma visita.
+- **Auditoría Multi-Dispositivo (Chrome Headless CDP) + Build:**
+  * `npx tsc --noEmit` y `npm run build` OK (`0` errores, `80/80` páginas).
+  * Verificados 6 viewports en Chrome headless (`320×568`, `375×667`, `390×844`, `667×375` landscape, `768×1024`, `1440×900`): `DemandTopBar` sin desborde (`75px` móvil, `43px` desktop), `DemandPopupModal` dentro del viewport en todos los tamaños con scroll interno en `320×568` y `667×375`, `ctaCount: 1`, y `/checkout` sin barra ni popup.
+  * Verificado en Chrome que tras cerrar el popup y recargar la página sin limpiar `localStorage`, el popup vuelve a abrirse automáticamente (`secondOpenAfterReload: true`).
+
+## 2026-12-03 15:19 — Apertura Rápida del Popup (300ms)
+- **Cambio (`src/components/notice/SiteNoticeExperience.tsx`):** Reducido el retardo de apertura a `300ms` y programado de forma inmediata al montar usando `initialNotice`, mientras `/api/site-notice` sincroniza en paralelo (si el admin lo desactivó, cancela/cierra automáticamente).
+- **Verificación:** `npx tsc --noEmit` (código `0`) y `npm run build` (código `0`, `80/80` páginas).
+
+## 2026-12-03 15:23 — Etiqueta "ALTA DEMANDA EN TALLER" Solo Texto
+- **Cambios (`DemandPopupModal.tsx`, `DemandTopBar.tsx`):** Eliminados el punto pulsante y el ícono `Flame` de la etiqueta `badgeText`, dejando únicamente texto limpio.
+- **Verificación:** `npx tsc --noEmit` (código `0`) y `npm run build` (código `0`, `80/80` páginas).
+
+## 2026-12-03 15:38 — Commit, Push a GitHub y Deploy a Producción
+- **GitHub & Vercel:** Commit en `main` con los 13 archivos del sistema de aviso web de alta demanda (popup 300ms, barra superior, API `/api/site-notice`, persistencia Vercel Blob + local, y pestaña Aviso Web en `/admin`) y despliegue a producción en `https://www.kamaluso.com`.

@@ -18,6 +18,7 @@ import VisualReorderModal from "@/components/admin/VisualReorderModal";
 import ManualOrderModal from "@/components/admin/ManualOrderModal";
 import CustomerModal from "@/components/admin/CustomerModal";
 import CustomerHistoryModal from "@/components/admin/CustomerHistoryModal";
+import SiteNoticePanel from "@/components/admin/SiteNoticePanel";
 import {
   Plus,
   Search,
@@ -54,6 +55,7 @@ import {
   Lock,
   Database,
   Loader2,
+  Megaphone,
 } from "lucide-react";
 
 const getOrderShippingCost = (o: Order): number => {
@@ -71,8 +73,9 @@ export default function AdminDashboardPage() {
   const router = useRouter();
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
   
-  // Tab Activa: "products" | "resources" | "orders" | "customers"
-  const [activeTab, setActiveTab] = useState<"products" | "resources" | "orders" | "customers">("products");
+  // Tab Activa: "products" | "resources" | "orders" | "customers" | "notice"
+  const [activeTab, setActiveTab] = useState<"products" | "resources" | "orders" | "customers" | "notice">("products");
+  const [noticeEnabled, setNoticeEnabled] = useState<boolean | null>(null);
 
   // State Etiquetas de Envío & Resumen de Pedido A4
   const [isLabelModalOpen, setIsLabelModalOpen] = useState(false);
@@ -289,6 +292,20 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const loadNoticeStatus = async () => {
+    try {
+      const res = await fetch("/api/site-notice?fresh=1", { cache: "no-store" });
+      if (res.ok) {
+        const data = (await res.json()) as { enabled?: boolean };
+        if (typeof data?.enabled === "boolean") {
+          setNoticeEnabled(data.enabled);
+        }
+      }
+    } catch {
+      // Ignorar si falla
+    }
+  };
+
   useEffect(() => {
     let active = true;
 
@@ -308,6 +325,7 @@ export default function AdminDashboardPage() {
         loadOrdersData();
         loadCustomersData();
         loadDbStatus();
+        loadNoticeStatus();
       })
       .catch(() => {
         if (!active) return;
@@ -619,6 +637,31 @@ export default function AdminDashboardPage() {
               }`}
             >
               {unifiedCustomers.length}
+            </span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab("notice")}
+            className={`px-4 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl transition-all flex items-center gap-2.5 shadow-sm active:scale-95 ${
+              activeTab === "notice"
+                ? "bg-rose-600 text-white shadow-lg shadow-rose-600/30 border-2 border-rose-400 scale-[1.02]"
+                : "bg-slate-800 text-white border-2 border-slate-700 hover:border-rose-500/80 hover:bg-slate-750"
+            }`}
+          >
+            <Megaphone className={`w-4 h-4 ${activeTab === "notice" ? "text-white" : "text-rose-400"}`} />
+            <span>Aviso Web</span>
+            <span
+              className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-black uppercase ${
+                noticeEnabled === true
+                  ? activeTab === "notice"
+                    ? "bg-emerald-400 text-slate-950"
+                    : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                  : activeTab === "notice"
+                  ? "bg-white/20 text-white"
+                  : "bg-slate-700 text-slate-300 border border-slate-600"
+              }`}
+            >
+              {noticeEnabled === null ? "..." : noticeEnabled ? "ON" : "OFF"}
             </span>
           </button>
         </div>
@@ -1670,6 +1713,17 @@ export default function AdminDashboardPage() {
               )}
             </div>
           </>
+        )}
+
+        {/* TAB 5: AVISO WEB DE ALTA DEMANDA */}
+        {activeTab === "notice" && (
+          <SiteNoticePanel
+            onStatusChange={(enabled) => setNoticeEnabled(enabled)}
+            onSavedToast={(msg) => {
+              setOrderToastMessage(msg);
+              setTimeout(() => setOrderToastMessage(null), 3500);
+            }}
+          />
         )}
       </main>
 

@@ -113,3 +113,20 @@ export function resolveOrderShippingCost(
   return 0;
 }
 
+export interface SiteNoticeConfig {
+  enabled: boolean;
+  showPopup: boolean;
+  showTopBar: boolean;
+  badgeText: string;
+  title: string;
+  message: string;
+  highlightNote: string;
+  primaryCtaText: string;
+  whatsappCtaText: string;
+  whatsappPrefillMessage: string;
+  topBarText: string;
+  cooldownHours: number;
+  updatedAt: string;
+  version: number;
+}
+

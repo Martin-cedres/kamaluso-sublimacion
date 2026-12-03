@@ -5,6 +5,8 @@ import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CartProvider } from "@/components/cart/CartContext";
+import { SiteNoticeExperience } from "@/components/notice/SiteNoticeExperience";
+import { getServerSiteNotice } from "@/lib/site-notice-server";
 import { KAMALUSO_ORGANIZATION_SCHEMA } from "@/lib/schema";
 
 const CartDrawer = dynamic(() => import("@/components/cart/CartDrawer").then((mod) => mod.CartDrawer));
@@ -98,11 +100,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const initialNotice = await getServerSiteNotice();
+
   return (
     <html lang="es" className={`${raleway.variable} ${openSans.variable}`}>
       <head>
@@ -129,6 +133,7 @@ export default function RootLayout({
       <body className="font-sans antialiased bg-slate-50 text-slate-800 flex flex-col min-h-screen">
         <WebMcpProvider />
         <CartProvider>
+          <SiteNoticeExperience initialNotice={initialNotice} />
           <Header />
           <main id="main-content" className="flex-grow">{children}</main>
           <Footer />
