@@ -8,26 +8,42 @@ interface ProductGalleryProps {
   images: string[];
   productName: string;
   badge?: string;
+  overrideImage?: {
+    src: string;
+    caption?: string;
+  } | null;
 }
 
 export function ProductGallery({
   images,
   productName,
   badge,
+  overrideImage = null,
 }: ProductGalleryProps) {
   const safeImages = images && images.length > 0 ? images : ["/agenda_fondo_kamaluso.jpg"];
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [showOverride, setShowOverride] = useState(false);
+
+  useEffect(() => {
+    if (overrideImage?.src) {
+      setShowOverride(true);
+    } else {
+      setShowOverride(false);
+    }
+  }, [overrideImage?.src, overrideImage?.caption]);
 
   // Touch swipe states
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const [touchEndX, setTouchEndX] = useState<number | null>(null);
 
   const handleNext = useCallback(() => {
+    setShowOverride(false);
     setCurrentIndex((prev) => (prev + 1) % safeImages.length);
   }, [safeImages.length]);
 
   const handlePrev = useCallback(() => {
+    setShowOverride(false);
     setCurrentIndex((prev) => (prev - 1 + safeImages.length) % safeImages.length);
   }, [safeImages.length]);
 
@@ -79,7 +95,8 @@ export function ProductGallery({
     };
   }, [isLightboxOpen]);
 
-  const currentImage = safeImages[currentIndex] || safeImages[0];
+  const activeOverride = showOverride && overrideImage?.src ? overrideImage : null;
+  const currentImage = activeOverride?.src || safeImages[currentIndex] || safeImages[0];
 
   return (
     <div className="space-y-4 select-none">
@@ -90,12 +107,16 @@ export function ProductGallery({
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        {/* Badge de Promoción / Destacado */}
-        {badge && (
+        {/* Badge de Promoción / Destacado o Interior Seleccionado */}
+        {activeOverride?.caption ? (
+          <span className="absolute top-4 left-4 z-10 bg-emerald-600 text-white font-bold text-xs px-3.5 py-1.5 rounded-full shadow-md tracking-wide max-w-[75%] truncate">
+            Interior: {activeOverride.caption}
+          </span>
+        ) : badge ? (
           <span className="absolute top-4 left-4 z-10 bg-brand-600 text-white font-bold text-xs px-3.5 py-1.5 rounded-full shadow-md tracking-wider">
             {badge}
           </span>
-        )}
+        ) : null}
 
         {/* Contador de fotos (1 / N) */}
         {safeImages.length > 1 && (
@@ -166,11 +187,14 @@ export function ProductGallery({
       {safeImages.length > 1 && (
         <div className="flex items-center gap-3 overflow-x-auto pb-2 pt-1 scrollbar-thin">
           {safeImages.map((img, idx) => {
-            const isActive = idx === currentIndex;
+            const isActive = !activeOverride && idx === currentIndex;
             return (
               <button
                 key={idx}
-                onClick={() => setCurrentIndex(idx)}
+                onClick={() => {
+                  setShowOverride(false);
+                  setCurrentIndex(idx);
+                }}
                 className={`relative w-18 h-18 sm:w-20 sm:h-20 aspect-square bg-slate-50 rounded-2xl overflow-hidden border-2 transition-all p-1 flex-shrink-0 ${
                   isActive
                     ? "border-brand-600 ring-4 ring-brand-100 scale-105 shadow-md opacity-100"
@@ -259,9 +283,12 @@ export function ProductGallery({
               {safeImages.map((img, idx) => (
                 <button
                   key={idx}
-                  onClick={() => setCurrentIndex(idx)}
+                  onClick={() => {
+                    setShowOverride(false);
+                    setCurrentIndex(idx);
+                  }}
                   className={`relative w-14 h-14 aspect-square rounded-xl overflow-hidden border-2 transition-all p-0.5 flex-shrink-0 ${
-                    idx === currentIndex
+                    !activeOverride && idx === currentIndex
                       ? "border-brand-500 ring-2 ring-brand-400 scale-110 opacity-100"
                       : "border-slate-700 opacity-40 hover:opacity-100"
                   }`}

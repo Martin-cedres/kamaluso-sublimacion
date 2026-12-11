@@ -310,6 +310,16 @@ export async function sendOrderEmails(input: SendOrderEmailsInput) {
       const unitPrice = Number(item?.product?.price ?? item?.price ?? 0);
       const qty = Number(item?.quantity ?? 1);
       const prodName = item?.product?.name || item?.name || "Insumo Kamaluso";
+      const optionsEntries =
+        item?.selectedOptions && typeof item.selectedOptions === "object"
+          ? Object.entries(item.selectedOptions).filter(([, val]) => Boolean(val))
+          : [];
+      const optionsHtml =
+        optionsEntries.length > 0
+          ? `<div style="margin-top: 3px; font-size: 11px; color: #be123c; font-weight: 700;">${optionsEntries
+              .map(([k, v]) => `${k}: ${String(v)}`)
+              .join(" · ")}</div>`
+          : "";
       const itemTotal = (unitPrice * qty).toLocaleString("es-UY");
       const isEven = index % 2 === 0;
 
@@ -317,6 +327,7 @@ export async function sendOrderEmails(input: SendOrderEmailsInput) {
         <tr style="background-color: ${isEven ? "#ffffff" : "#fff1f2"}; border-bottom: 1px solid #fecdd3;">
           <td class="product-td" style="padding: 12px 8px; width: 44%; font-size: 13px; color: #0f172a; line-height: 1.4; vertical-align: middle; word-break: break-word;">
             <strong style="color: #4c0519;">${prodName}</strong>
+            ${optionsHtml}
           </td>
           <td class="product-td" style="padding: 12px 4px; width: 14%; font-size: 13px; color: #881337; text-align: center; font-weight: 800; vertical-align: middle;">
             ${qty}&nbsp;u.
@@ -334,6 +345,7 @@ export async function sendOrderEmails(input: SendOrderEmailsInput) {
         <tr style="background-color: ${isEven ? "#ffffff" : "#f8fafc"}; border-bottom: 1px solid #e2e8f0;">
           <td style="padding: 12px 10px; width: 50%; font-size: 13px; color: #0f172a; line-height: 1.4; vertical-align: middle; word-break: break-word;">
             <strong style="color: #0f172a;">${prodName}</strong>
+            ${optionsHtml}
           </td>
           <td style="padding: 12px 6px; width: 20%; font-size: 13px; color: #be123c; text-align: center; font-weight: 800; vertical-align: middle;">
             ${qty}&nbsp;u.

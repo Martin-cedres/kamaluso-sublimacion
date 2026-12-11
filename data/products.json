@@ -48,7 +48,7 @@
     "id": "1788710173894",
     "name": "Kit x10",
     "slug": "kit-x10",
-    "description": "Pack mayorista x10 kits completos de agendas semanales 2027 en blanco para sublimar y armar en tu taller ($160 UYU por agenda).\n\nCada unidad incluye: 180 páginas impresas en papel obra de alto gramaje, tapa y contratapa rígidas en blanco de cartón cristal 350gr con polímero virgen (formato A5 15x21 cm) y espiral plástico continuo. Interiores surtidos a elección entre Semanal Horizontal Unisex, Vertical Unisex, Horizontal Flor, Vertical Flor o Sin Horarios (indicar preferencia en notas o WhatsApp).\n\nParámetros de prensa plana: 170ºC–180ºC durante 120 segundos, presión media-alta y enfriado bajo peso plano (60–120s).",
+    "description": "Pack mayorista x10 kits completos de agendas semanales 2027 en blanco para sublimar y armar en tu taller ($160 UYU por agenda).\n\nCada unidad incluye: 180 páginas impresas en papel obra de alto gramaje, tapa y contratapa rígidas en blanco de cartón cristal 350gr con polímero virgen (formato A5 15x21 cm) y espiral plástico continuo. Diseño interior a elección directa desde el selector entre Semanal Horizontal Unisex, Vertical Unisex, Horizontal Flor, Vertical Flor o Sin Horarios.\n\nParámetros de prensa plana: 170ºC–180ºC durante 120 segundos, presión media-alta y enfriado bajo peso plano (60–120s).",
     "price": 1600,
     "comparativePrice": 1750,
     "currency": "UYU",
@@ -63,6 +63,38 @@
       "/products/kit-x10-3-8d365e.webp",
       "/products/kit-x10-4-86c326.webp",
       "/products/kit-x10-5-9a0b33.webp"
+    ],
+    "interiorOptions": [
+      {
+        "id": "semanal-horizontal-unisex",
+        "label": "Semanal Horizontal (unisex)",
+        "image": "/products/agenda-sublimable-semanal-0-106602.webp",
+        "inStock": true
+      },
+      {
+        "id": "semanal-vertical-unisex",
+        "label": "Semanal Vertical (unisex)",
+        "image": "/products/semanal-vertical-comun-0-2fdce5.webp",
+        "inStock": true
+      },
+      {
+        "id": "semanal-horizontal-flor",
+        "label": "Semanal Horizontal (flor)",
+        "image": "/products/semanal-horizontal-flor-0-829191.webp",
+        "inStock": true
+      },
+      {
+        "id": "semanal-vertical-flor",
+        "label": "Semanal Vertical (flor)",
+        "image": "/products/semanal-vertical-flor-0-5c30c3.webp",
+        "inStock": true
+      },
+      {
+        "id": "semanal-sin-horarios",
+        "label": "Semanal (sin horarios)",
+        "image": "/products/semanal-sh-horizontal-0-7fe5ad.webp",
+        "inStock": true
+      }
     ]
   },
   {

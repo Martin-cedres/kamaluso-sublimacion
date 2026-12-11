@@ -2388,3 +2388,31 @@ DESPLIEGUE A PRODUCCIÓN: REGLAS Y COSTOS DE ENVÍO (CORREO, COTMI, DAC)
 
 ## 2026-12-03 15:38 — Commit, Push a GitHub y Deploy a Producción
 - **GitHub & Vercel:** Commit en `main` con los 13 archivos del sistema de aviso web de alta demanda (popup 300ms, barra superior, API `/api/site-notice`, persistencia Vercel Blob + local, y pestaña Aviso Web en `/admin`) y despliegue a producción en `https://www.kamaluso.com`.
+
+## 2026-12-03 15:52 — Exportación JPG para Estados de WhatsApp
+- **Archivo generado:** `exports/estado-whatsapp-alta-demanda.jpg` (`1080×1920`, formato 9:16 vertical, ~248 KB, calidad 94).
+- **Diseño:** Réplica exacta de la estética final del popup (logo Kamaluso, etiqueta `ALTA DEMANDA EN TALLER` solo texto, mensaje de agradecimiento y demora, recuadro de coordinación y píldora protagonista con `www.kamaluso.com`) con márgenes seguros arriba y abajo para la interfaz de Estados de WhatsApp, verificado visualmente.
+
+
+====================================================================
+[2026-12-11] Selector de Diseño Interior para Kits de Agendas
+====================================================================
+- Tipos y datos:
+  - Agregada interfaz InteriorOption, propiedad interiorOptions en Product y selectedImage en CartItem (src/types/index.ts), junto a helpers getCartItemKey, formatSelectedOptions y hasActiveInteriorOptions.
+  - Precargadas las 5 opciones semanales actuales en kit-x10 (data/products.json) con herencia automática segura en sanitizeProduct y persistencia en saveProduct (src/lib/products.ts).
+- Experiencia de usuario (Catálogo y Ficha):
+  - Creado selector reutilizable InteriorOptionsPicker.tsx y modal rápido InteriorSelectorModal.tsx (arranca sin preselección, muestra foto dinámica del interior elegido con zoom pantalla completa, cantidad y agregar al carrito).
+  - Actualizado ProductCard.tsx para mostrar "Elegir interior" y abrir el modal rápido en kits con opciones activas.
+  - Creado ProductDetailShowcase.tsx y actualizado ProductGallery.tsx + AddToCartDetail.tsx + /p/[slug]/page.tsx para sincronizar la galería principal con el diseño interior seleccionado manteniendo SSR/SEO.
+- Carrito, Checkout, Notificaciones y Mi Cuenta:
+  - Actualizados CartContext.tsx y CartDrawer.tsx para soportar líneas separadas por producto + interior, mostrando foto y etiqueta del interior elegido.
+  - Propagado el diseño interior elegido a Checkout (src/app/checkout/page.tsx), WhatsApp (src/lib/whatsapp.ts), Emails cliente/admin (src/lib/mailer.ts), Mercado Pago (src/app/api/payments/create-preference/route.ts) y Mi Cuenta con soporte al repetir pedido (src/components/customer/MiCuentaClient.tsx).
+- Panel Admin:
+  - Creado InteriorOptionsEditor.tsx e integrado en ProductModal.tsx con toggle "Selector de Diseño Interior", importación en 1 clic desde agendas existentes del catálogo, carga manual de fotos WebP, control de stock por opción y reordenamiento.
+- Verificación:
+  - npx tsc --noEmit: OK (0 errores).
+  - npm run build: OK (80/80 páginas generadas sin errores).
+- Auditoría y cierre de cabos sueltos:
+  - Modal de detalle de pedidos en Admin (src/app/admin/page.tsx), ManualOrderModal.tsx, CustomerHistoryModal.tsx y exportación CSV (src/lib/csv-export.ts) ahora muestran el diseño interior elegido.
+  - Descripción de kit-x10 en data/products.json actualizada para indicar selección directa desde el selector.
+  - Verificación npx tsc --noEmit: OK (0 errores).

@@ -35,14 +35,24 @@ export async function POST(req: Request) {
     }
 
     // Mapear los ítems del carrito para Mercado Pago
-    const preferenceItems = items.map((item: any) => ({
-      id: item.product.id,
-      title: item.product.name,
-      description: item.product.description || "Insumo de sublimación",
-      quantity: item.quantity,
-      unit_price: Number(item.product.price),
-      currency_id: "UYU",
-    }));
+    const preferenceItems = items.map((item: any) => {
+      const optEntries =
+        item?.selectedOptions && typeof item.selectedOptions === "object"
+          ? Object.entries(item.selectedOptions).filter(([, val]) => Boolean(val))
+          : [];
+      const optSuffix =
+        optEntries.length > 0
+          ? ` (${optEntries.map(([k, v]) => `${k}: ${String(v)}`).join(" · ")})`
+          : "";
+      return {
+        id: item.product.id,
+        title: `${item.product.name}${optSuffix}`,
+        description: item.product.description || "Insumo de sublimación",
+        quantity: item.quantity,
+        unit_price: Number(item.product.price),
+        currency_id: "UYU",
+      };
+    });
 
     // Subtotal
     const subtotal =

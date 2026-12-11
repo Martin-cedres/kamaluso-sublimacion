@@ -228,7 +228,13 @@ export default function MiCuentaClient() {
         continue;
       }
 
-      addToCart(targetProduct, qty, false);
+      addToCart(
+        targetProduct,
+        qty,
+        false,
+        item.selectedOptions,
+        item.selectedImage
+      );
       addedCount += qty;
     }
 
@@ -612,15 +618,24 @@ export default function MiCuentaClient() {
                   <div className="p-5 space-y-4">
                     <div className="divide-y divide-slate-100">
                       {Array.isArray(order.items) && order.items.length > 0 ? (
-                        order.items.map((item, idx) => (
+                        order.items.map((item, idx) => {
+                          const optEntries = item.selectedOptions
+                            ? Object.entries(item.selectedOptions).filter(([, v]) => Boolean(v))
+                            : [];
+                          return (
                           <div
-                            key={`${order.id}-${item.product?.id || idx}`}
+                            key={`${order.id}-${item.product?.id || idx}-${idx}`}
                             className="py-2 flex items-center justify-between gap-3 text-xs"
                           >
                             <div className="min-w-0">
                               <p className="font-bold text-slate-900 truncate">
                                 {item.product?.name || "Insumo Kamaluso"}
                               </p>
+                              {optEntries.length > 0 && (
+                                <p className="text-[11px] font-semibold text-pink-700 truncate">
+                                  {optEntries.map(([k, v]) => `${k}: ${v}`).join(" · ")}
+                                </p>
+                              )}
                               <p className="text-[11px] text-slate-500">
                                 {item.quantity} u. × $
                                 {Number(item.product?.price || 0).toLocaleString("es-UY")} UYU
@@ -635,7 +650,8 @@ export default function MiCuentaClient() {
                               UYU
                             </span>
                           </div>
-                        ))
+                          );
+                        })
                       ) : (
                         <p className="text-xs text-slate-500 py-2">
                           Pedido registrado en taller sin detalle de ítems online.

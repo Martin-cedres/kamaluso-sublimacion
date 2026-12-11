@@ -831,9 +831,20 @@ export default function ManualOrderModal({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-xs">
-                    {items.map((item, idx) => (
+                    {items.map((item, idx) => {
+                      const optEntries = item.selectedOptions
+                        ? Object.entries(item.selectedOptions).filter(([, v]) => Boolean(v))
+                        : [];
+                      return (
                       <tr key={idx} className="hover:bg-slate-50">
-                        <td className="py-2 px-3 font-semibold text-slate-800">{item.product.name}</td>
+                        <td className="py-2 px-3 font-semibold text-slate-800">
+                          <div>{item.product.name}</div>
+                          {optEntries.length > 0 && (
+                            <div className="text-[10px] font-bold text-pink-700 mt-0.5">
+                              {optEntries.map(([k, v]) => `${k}: ${v}`).join(" · ")}
+                            </div>
+                          )}
+                        </td>
                         <td className="py-2 px-2 text-center">
                           <div className="inline-flex items-center gap-1 bg-slate-100 rounded-lg p-0.5 border border-slate-200">
                             <button
@@ -872,7 +883,8 @@ export default function ManualOrderModal({
                           </button>
                         </td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>

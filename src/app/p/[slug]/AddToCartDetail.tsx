@@ -2,17 +2,66 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Product } from "@/types";
+import {
+  Product,
+  InteriorOption,
+  INTERIOR_OPTION_KEY,
+  hasActiveInteriorOptions,
+} from "@/types";
 import { useCart } from "@/components/cart/CartContext";
+import { InteriorOptionsPicker } from "@/components/products/InteriorOptionsPicker";
 import { ShoppingBag, Check, Sparkles, Gift } from "lucide-react";
 
-export function AddToCartDetail({ product }: { product: Product }) {
+interface AddToCartDetailProps {
+  product: Product;
+  selectedInterior?: InteriorOption | null;
+  onSelectInterior?: (option: InteriorOption) => void;
+}
+
+export function AddToCartDetail({
+  product,
+  selectedInterior: controlledInterior,
+  onSelectInterior,
+}: AddToCartDetailProps) {
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
+  const [internalInterior, setInternalInterior] = useState<InteriorOption | null>(null);
+  const [showInteriorError, setShowInteriorError] = useState(false);
   const { addToCart } = useCart();
 
+  const requiresInterior = hasActiveInteriorOptions(product);
+  const activeInterior =
+    controlledInterior !== undefined ? controlledInterior : internalInterior;
+
+  const handleSelectInterior = (option: InteriorOption) => {
+    setShowInteriorError(false);
+    if (onSelectInterior) {
+      onSelectInterior(option);
+    } else {
+      setInternalInterior(option);
+    }
+  };
+
   const handleAdd = () => {
-    addToCart(product, quantity, true);
+    if (requiresInterior && !activeInterior) {
+      setShowInteriorError(true);
+      return;
+    }
+
+    if (requiresInterior && activeInterior) {
+      const fallbackImg =
+        product.images && product.images.length > 0 ? product.images[0] : undefined;
+      addToCart(
+        product,
+        quantity,
+        true,
+        { [INTERIOR_OPTION_KEY]: activeInterior.label },
+        activeInterior.image || fallbackImg
+      );
+    } else {
+      addToCart(product, quantity, true);
+    }
+
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
   };
@@ -21,13 +70,23 @@ export function AddToCartDetail({ product }: { product: Product }) {
 
   return (
     <div className="space-y-4 pt-2">
+      {requiresInterior && product.interiorOptions && (
+        <InteriorOptionsPicker
+          options={product.interiorOptions}
+          selectedOptionId={activeInterior?.id || null}
+          onSelect={handleSelectInterior}
+          showValidationError={showInteriorError}
+        />
+      )}
+
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-100">
         <label className="text-xs font-extrabold uppercase text-slate-700 tracking-wider">
-          Cantidad de Unidades:
+          {requiresInterior ? "Cantidad de Kits:" : "Cantidad de Unidades:"}
         </label>
 
         <div className="flex items-center border border-slate-300 rounded-xl bg-white shadow-sm overflow-hidden self-start sm:self-auto">
           <button
+            type="button"
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
             className="px-3.5 py-2 font-black text-slate-600 hover:bg-slate-100 transition-colors"
             title="Restar unidad"
@@ -41,13 +100,14 @@ export function AddToCartDetail({ product }: { product: Product }) {
             max="999"
             value={quantity}
             onChange={(e) => {
-              const val = parseInt(e.target.value) || 1;
+              const val = parseInt(e.target.value, 10) || 1;
               setQuantity(Math.max(1, val));
             }}
             className="w-14 text-center font-extrabold text-slate-900 text-sm focus:outline-none bg-transparent"
           />
 
           <button
+            type="button"
             onClick={() => setQuantity((q) => q + 1)}
             className="px-3.5 py-2 font-black text-slate-600 hover:bg-slate-100 transition-colors"
             title="Sumar unidad"
@@ -58,10 +118,13 @@ export function AddToCartDetail({ product }: { product: Product }) {
       </div>
 
       <button
+        type="button"
         onClick={handleAdd}
-        className={`w-full py-4 px-6 rounded-2xl font-extrabold text-sm sm:text-base shadow-lg transition-all flex items-center justify-center gap-2 ${
+        className={`w-full py-4 px-6 rounded-2xl font-extrabold text-sm sm:text-base shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer ${
           added
             ? "bg-emerald-600 text-white shadow-emerald-600/25"
+            : requiresInterior && !activeInterior
+            ? "bg-slate-800 hover:bg-slate-900 text-white shadow-slate-800/20"
             : "bg-brand-600 hover:bg-brand-700 text-white shadow-brand-600/25 active:scale-98"
         }`}
       >
@@ -74,7 +137,9 @@ export function AddToCartDetail({ product }: { product: Product }) {
           <>
             <ShoppingBag className="w-5 h-5" />
             <span>
-              Agregar al Carrito • ${(product.price * quantity).toLocaleString("es-UY")} UYU
+              {requiresInterior && !activeInterior
+                ? "Elegí un diseño interior para agregar"
+                : `Agregar al Carrito • $${(product.price * quantity).toLocaleString("es-UY")} UYU`}
             </span>
           </>
         )}

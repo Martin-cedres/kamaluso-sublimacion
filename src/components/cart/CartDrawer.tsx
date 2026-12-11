@@ -4,6 +4,7 @@ import React from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCart } from "./CartContext";
+import { getCartItemKey } from "@/types";
 import {
   ShoppingBag,
   ShoppingCart,
@@ -118,73 +119,96 @@ export function CartDrawer() {
                 </div>
 
                 <div className="space-y-3">
-                  {cart.map((item) => (
-                    <div
-                      key={item.product.id}
-                      className="flex gap-3 p-3 border border-slate-200/80 rounded-2xl bg-white shadow-sm hover:border-slate-300 transition-all"
-                    >
-                      <div className="relative w-16 h-16 bg-slate-50 rounded-xl overflow-hidden border border-slate-100 flex-shrink-0">
-                        <Image
-                          src={
-                            item.product.images && item.product.images.length > 0 && item.product.images[0]
-                              ? item.product.images[0]
-                              : "/agenda_fondo_kamaluso.jpg"
-                          }
-                          alt={item.product.name}
-                          fill
-                          className="object-contain p-1"
-                        />
-                      </div>
-                      <div className="flex-1 flex flex-col justify-between">
-                        <div className="flex justify-between items-start gap-2">
-                          <h4 className="font-bold text-xs text-slate-900 line-clamp-2">
-                            {item.product.name}
-                          </h4>
-                          <button
-                            onClick={() => removeFromCart(item.product.id)}
-                            className="text-slate-400 hover:text-red-500 p-1 transition-colors"
-                            title="Eliminar producto"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
+                  {cart.map((item) => {
+                    const itemKey = getCartItemKey(item.product.id, item.selectedOptions);
+                    const thumbSrc =
+                      item.selectedImage ||
+                      (item.product.images && item.product.images.length > 0 && item.product.images[0]
+                        ? item.product.images[0]
+                        : "/agenda_fondo_kamaluso.jpg");
+                    const optionEntries = item.selectedOptions
+                      ? Object.entries(item.selectedOptions).filter(([, val]) => Boolean(val))
+                      : [];
 
-                        <div className="flex justify-between items-end mt-2">
-                          <div className="flex items-center border border-slate-200 rounded-lg bg-slate-50">
+                    return (
+                      <div
+                        key={itemKey}
+                        className="flex gap-3 p-3 border border-slate-200/80 rounded-2xl bg-white shadow-sm hover:border-slate-300 transition-all"
+                      >
+                        <div className="relative w-16 h-16 bg-slate-50 rounded-xl overflow-hidden border border-slate-100 flex-shrink-0">
+                          <Image
+                            src={thumbSrc}
+                            alt={item.product.name}
+                            fill
+                            className="object-contain p-1"
+                            unoptimized
+                          />
+                        </div>
+                        <div className="flex-1 flex flex-col justify-between min-w-0">
+                          <div className="flex justify-between items-start gap-2">
+                            <div className="min-w-0">
+                              <h4 className="font-bold text-xs text-slate-900 line-clamp-2">
+                                {item.product.name}
+                              </h4>
+                              {optionEntries.length > 0 && (
+                                <div className="flex flex-wrap gap-1 mt-1">
+                                  {optionEntries.map(([k, v]) => (
+                                    <span
+                                      key={k}
+                                      className="inline-block text-[10px] font-bold text-pink-700 bg-pink-50 border border-pink-200/80 px-2 py-0.5 rounded-md leading-tight"
+                                    >
+                                      {k}: {v}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
                             <button
-                              onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
-                              className="px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-200 rounded-l-lg font-black transition-colors"
+                              onClick={() => removeFromCart(itemKey)}
+                              className="text-slate-400 hover:text-red-500 p-1 transition-colors flex-shrink-0"
+                              title="Eliminar producto"
                             >
-                              -
-                            </button>
-                            <input
-                              type="number"
-                              min="1"
-                              value={item.quantity}
-                              onChange={(e) => {
-                                const val = parseInt(e.target.value) || 1;
-                                updateQuantity(item.product.id, val);
-                              }}
-                              className="w-10 text-center text-xs font-bold bg-transparent focus:outline-none"
-                            />
-                            <button
-                              onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
-                              className="px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-200 rounded-r-lg font-black transition-colors"
-                            >
-                              +
+                              <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
 
-                          <div className="text-right">
-                            <p className="font-black text-sm text-slate-900">
-                              ${(item.product.price * item.quantity).toLocaleString("es-UY")}{" "}
-                              <span className="text-[10px] font-normal text-slate-500">UYU</span>
-                            </p>
+                          <div className="flex justify-between items-end mt-2">
+                            <div className="flex items-center border border-slate-200 rounded-lg bg-slate-50">
+                              <button
+                                onClick={() => updateQuantity(itemKey, item.quantity - 1)}
+                                className="px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-200 rounded-l-lg font-black transition-colors"
+                              >
+                                -
+                              </button>
+                              <input
+                                type="number"
+                                min="1"
+                                value={item.quantity}
+                                onChange={(e) => {
+                                  const val = parseInt(e.target.value) || 1;
+                                  updateQuantity(itemKey, val);
+                                }}
+                                className="w-10 text-center text-xs font-bold bg-transparent focus:outline-none"
+                              />
+                              <button
+                                onClick={() => updateQuantity(itemKey, item.quantity + 1)}
+                                className="px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-200 rounded-r-lg font-black transition-colors"
+                              >
+                                +
+                              </button>
+                            </div>
+
+                            <div className="text-right">
+                              <p className="font-black text-sm text-slate-900">
+                                ${(item.product.price * item.quantity).toLocaleString("es-UY")}{" "}
+                                <span className="text-[10px] font-normal text-slate-500">UYU</span>
+                              </p>
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 <div className="p-3 bg-pink-50/70 border border-pink-200 rounded-xl text-xs text-pink-900 font-medium flex items-center gap-2">

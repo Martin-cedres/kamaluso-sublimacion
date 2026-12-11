@@ -41,7 +41,7 @@ import {
   URUGUAY_DEPARTMENTS,
 } from "@/lib/checkout-constants";
 import { CustomerOtpLoginCard } from "@/components/customer/CustomerOtpLoginCard";
-import { Customer } from "@/types";
+import { Customer, getCartItemKey, formatSelectedOptions } from "@/types";
 
 const PAYMENT_METHODS = CUSTOMER_PAYMENT_METHODS;
 
@@ -1297,31 +1297,43 @@ export default function CheckoutPage() {
 
               {/* Lista de productos con miniaturas */}
               <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
-                {cart.map((item) => (
-                  <div key={item.product.id} className="flex items-center gap-3 py-1">
-                    <div className="relative w-12 h-12 bg-slate-50 rounded-xl border border-slate-200 overflow-hidden flex-shrink-0">
-                      <Image
-                        src={
-                          item.product.images && item.product.images[0]
-                            ? item.product.images[0]
-                            : "/agenda_fondo_kamaluso.jpg"
-                        }
-                        alt={item.product.name}
-                        fill
-                        className="object-contain p-0.5"
-                      />
+                {cart.map((item) => {
+                  const itemKey = getCartItemKey(item.product.id, item.selectedOptions);
+                  const thumbSrc =
+                    item.selectedImage ||
+                    (item.product.images && item.product.images[0]
+                      ? item.product.images[0]
+                      : "/agenda_fondo_kamaluso.jpg");
+                  const optionsSummary = formatSelectedOptions(item.selectedOptions);
+
+                  return (
+                    <div key={itemKey} className="flex items-center gap-3 py-1">
+                      <div className="relative w-12 h-12 bg-slate-50 rounded-xl border border-slate-200 overflow-hidden flex-shrink-0">
+                        <Image
+                          src={thumbSrc}
+                          alt={item.product.name}
+                          fill
+                          className="object-contain p-0.5"
+                          unoptimized
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="text-xs font-bold text-slate-900 truncate">{item.product.name}</h4>
+                        {optionsSummary && (
+                          <p className="text-[10px] font-bold text-pink-700 truncate">
+                            {optionsSummary}
+                          </p>
+                        )}
+                        <p className="text-[11px] text-slate-500">
+                          {item.quantity} u. × ${item.product.price} UYU
+                        </p>
+                      </div>
+                      <div className="text-right font-black text-xs text-slate-900">
+                        ${(item.product.price * item.quantity).toLocaleString("es-UY")}
+                      </div>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="text-xs font-bold text-slate-900 truncate">{item.product.name}</h4>
-                      <p className="text-[11px] text-slate-500">
-                        {item.quantity} u. × ${item.product.price} UYU
-                      </p>
-                    </div>
-                    <div className="text-right font-black text-xs text-slate-900">
-                      ${(item.product.price * item.quantity).toLocaleString("es-UY")}
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               {/* Desglose de Precios */}

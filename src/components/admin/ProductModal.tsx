@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Product } from "@/types";
+import { Product, InteriorOption } from "@/types";
 import { CATEGORIES, saveProduct, getAllProducts } from "@/lib/products";
 import ImageUploader from "@/components/admin/ImageUploader";
-import { X, Save, Sparkles, Loader2, AlertCircle, CheckCircle2, Link2 } from "lucide-react";
+import InteriorOptionsEditor from "@/components/admin/InteriorOptionsEditor";
+import { X, Save, Sparkles, Loader2, AlertCircle, CheckCircle2, Link2, Layers } from "lucide-react";
 
 interface ProductModalProps {
   isOpen: boolean;
@@ -28,6 +29,8 @@ export default function ProductModal({
   const [inStock, setInStock] = useState(true);
   const [hasPromoKit, setHasPromoKit] = useState(false);
   const [promoKitSlug, setPromoKitSlug] = useState("");
+  const [hasInteriorSelector, setHasInteriorSelector] = useState(false);
+  const [interiorOptions, setInteriorOptions] = useState<InteriorOption[]>([]);
   const [availableProducts, setAvailableProducts] = useState<Product[]>([]);
   const [description, setDescription] = useState("");
   const [images, setImages] = useState<string[]>([]);
@@ -60,6 +63,9 @@ export default function ProductModal({
       setInStock(productToEdit.inStock);
       setHasPromoKit(Boolean(productToEdit.hasPromoKit));
       setPromoKitSlug(productToEdit.promoKitSlug || "");
+      const existingInteriors = productToEdit.interiorOptions || [];
+      setHasInteriorSelector(existingInteriors.length > 0);
+      setInteriorOptions(existingInteriors);
       setDescription(productToEdit.description || "");
       setImages(productToEdit.images || []);
     } else {
@@ -72,6 +78,8 @@ export default function ProductModal({
       setInStock(true);
       setHasPromoKit(false);
       setPromoKitSlug("");
+      setHasInteriorSelector(false);
+      setInteriorOptions([]);
       setDescription("");
       setImages([]);
     }
@@ -147,6 +155,20 @@ export default function ProductModal({
     setIsSaving(true);
     const finalSlug = createCleanSlug(slug || name);
 
+    const cleanedInteriorOptions = hasInteriorSelector
+      ? interiorOptions
+          .filter((opt) => Boolean(opt.label && opt.label.trim()))
+          .map((opt) => ({
+            id:
+              opt.id ||
+              createCleanSlug(opt.label) ||
+              `interior-${Date.now()}`,
+            label: opt.label.trim(),
+            image: opt.image || images[0] || "",
+            inStock: opt.inStock !== false,
+          }))
+      : [];
+
     try {
       await saveProduct({
         id: productToEdit?.id,
@@ -159,6 +181,7 @@ export default function ProductModal({
         inStock,
         hasPromoKit,
         promoKitSlug: hasPromoKit && promoKitSlug.trim() ? promoKitSlug.trim() : undefined,
+        interiorOptions: cleanedInteriorOptions,
         description: description.trim(),
         images: images,
       });
@@ -337,8 +360,32 @@ export default function ProductModal({
                   Activar Banner Promo KIT x 10 (Con Descuento)
                 </span>
               </label>
+
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={hasInteriorSelector}
+                  onChange={(e) => setHasInteriorSelector(e.target.checked)}
+                  className="sr-only peer"
+                />
+                <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                <span className="ml-3 text-xs font-bold text-indigo-700 flex items-center gap-1">
+                  <Layers className="w-3.5 h-3.5" />
+                  Selector de Diseño Interior (Kits de Agendas)
+                </span>
+              </label>
             </div>
           </div>
+
+          {/* Editor de opciones de diseño interior para Kits */}
+          {hasInteriorSelector && (
+            <InteriorOptionsEditor
+              options={interiorOptions}
+              onChange={setInteriorOptions}
+              availableProducts={availableProducts}
+              productImages={images}
+            />
+          )}
 
           {/* Desplegable para seleccionar la publicación del Kit vinculado */}
           {hasPromoKit && (

@@ -1,13 +1,19 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { Product, CartItem } from "@/types";
+import { Product, CartItem, getCartItemKey } from "@/types";
 
 interface CartContextType {
   cart: CartItem[];
-  addToCart: (product: Product, quantity?: number, openDrawer?: boolean) => void;
-  removeFromCart: (productId: string) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
+  addToCart: (
+    product: Product,
+    quantity?: number,
+    openDrawer?: boolean,
+    selectedOptions?: Record<string, string>,
+    selectedImage?: string
+  ) => void;
+  removeFromCart: (itemKey: string) => void;
+  updateQuantity: (itemKey: string, quantity: number) => void;
   clearCart: () => void;
   totalItems: number;
   totalPrice: number;
@@ -42,35 +48,67 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [cart, isLoaded]);
 
-  const addToCart = (product: Product, quantity: number = 1, openDrawer: boolean = false) => {
+  const addToCart = (
+    product: Product,
+    quantity: number = 1,
+    openDrawer: boolean = false,
+    selectedOptions?: Record<string, string>,
+    selectedImage?: string
+  ) => {
+    const cleanOptions =
+      selectedOptions && Object.keys(selectedOptions).length > 0
+        ? selectedOptions
+        : undefined;
+    const targetKey = getCartItemKey(product.id, cleanOptions);
+
     setCart((prev) => {
-      const existing = prev.find((item) => item.product.id === product.id);
+      const existing = prev.find(
+        (item) => getCartItemKey(item.product.id, item.selectedOptions) === targetKey
+      );
       if (existing) {
         return prev.map((item) =>
-          item.product.id === product.id
-            ? { ...item, quantity: item.quantity + quantity }
+          getCartItemKey(item.product.id, item.selectedOptions) === targetKey
+            ? {
+                ...item,
+                quantity: item.quantity + quantity,
+                selectedImage: selectedImage || item.selectedImage,
+              }
             : item
         );
       }
-      return [...prev, { product, quantity }];
+      return [
+        ...prev,
+        {
+          product,
+          quantity,
+          ...(cleanOptions ? { selectedOptions: cleanOptions } : {}),
+          ...(selectedImage ? { selectedImage } : {}),
+        },
+      ];
     });
     if (openDrawer) {
       setIsCartOpen(true);
     }
   };
 
-  const removeFromCart = (productId: string) => {
-    setCart((prev) => prev.filter((item) => item.product.id !== productId));
+  const removeFromCart = (itemKey: string) => {
+    setCart((prev) =>
+      prev.filter(
+        (item) => getCartItemKey(item.product.id, item.selectedOptions) !== itemKey
+      )
+    );
   };
 
-  const updateQuantity = (productId: string, quantity: number) => {
+  const updateQuantity = (itemKey: string, quantity: number) => {
     if (quantity <= 0) {
-      removeFromCart(productId);
+      removeFromCart(itemKey);
       return;
     }
     setCart((prev) =>
       prev.map((item) =>
-        item.product.id === productId ? { ...item, quantity } : item
+        getCartItemKey(item.product.id, item.selectedOptions) === itemKey
+          ? { ...item, quantity }
+          : item
       )
     );
   };

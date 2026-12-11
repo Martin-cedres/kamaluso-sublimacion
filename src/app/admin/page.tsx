@@ -1815,16 +1815,28 @@ export default function AdminDashboardPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {selectedOrderModal.items.map((item, idx) => (
+                      {selectedOrderModal.items.map((item, idx) => {
+                        const optEntries = item.selectedOptions
+                          ? Object.entries(item.selectedOptions).filter(([, v]) => Boolean(v))
+                          : [];
+                        return (
                         <tr key={idx}>
-                          <td className="p-2 font-bold">{item.product.name}</td>
+                          <td className="p-2 font-bold">
+                            <div>{item.product.name}</div>
+                            {optEntries.length > 0 && (
+                              <div className="text-[11px] font-semibold text-pink-700 mt-0.5">
+                                {optEntries.map(([k, v]) => `${k}: ${v}`).join(" · ")}
+                              </div>
+                            )}
+                          </td>
                           <td className="p-2 text-center font-bold">{item.quantity}</td>
                           <td className="p-2 text-right">${item.product.price.toLocaleString("es-UY")} UYU</td>
                           <td className="p-2 text-right font-black">
                             ${(item.product.price * item.quantity).toLocaleString("es-UY")} UYU
                           </td>
                         </tr>
-                      ))}
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>

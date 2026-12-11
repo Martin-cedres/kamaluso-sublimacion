@@ -4,8 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllProducts, getProductBySlug } from "@/lib/products";
 import { ChevronRight, ArrowLeft, ShieldCheck, Truck, PackageCheck, HelpCircle, ExternalLink } from "lucide-react";
-import { AddToCartDetail } from "./AddToCartDetail";
-import { ProductGallery } from "./ProductGallery";
+import { ProductDetailShowcase } from "./ProductDetailShowcase";
 import { Product } from "@/types";
 import { KAMALUSO_WHATSAPP } from "@/lib/whatsapp";
 
@@ -406,19 +405,12 @@ export default async function ProductDetailPage({
         </span>
       </nav>
 
-      {/* Product Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 sm:gap-12 items-start bg-white p-6 sm:p-10 rounded-3xl border border-slate-100 shadow-sm">
-        {/* Left: Image gallery (Sticky en desktop) */}
-        <div className="lg:sticky lg:top-24 self-start">
-          <ProductGallery
-            images={product.images}
-            productName={displayName}
-            badge={product.badge}
-          />
-        </div>
-
-        {/* Right: Info and Purchase */}
-        <div className="space-y-6">
+      {/* Product Content Grid (Galería sincronizada con selector de interiores) */}
+      <ProductDetailShowcase
+        product={product}
+        displayName={displayName}
+        topDetails={
+          <>
           <div>
             <span className="text-xs font-bold text-brand-600 uppercase tracking-widest block mb-1">
               Insumo de Papelería Sublimable
@@ -589,9 +581,10 @@ export default async function ProductDetailPage({
             )}
           </div>
 
-          {/* Add to Cart Component */}
-          <AddToCartDetail product={product} />
-
+          </>
+        }
+        bottomDetails={
+          <>
           {/* Specs / Guarantees for Sublimators */}
           <div className="pt-6 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-medium text-slate-600">
             <div className="flex items-center gap-2.5">
@@ -607,8 +600,9 @@ export default async function ProductDetailPage({
               <span>Despacho rápido a todo el país</span>
             </div>
           </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* Preguntas Frecuentes Visibles (Paridad 100% con FAQPage JSON-LD) */}
       <section className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-4">

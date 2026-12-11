@@ -65,6 +65,16 @@ export function sanitizeProduct(p: Product): Product {
     sanitized.description = sanitized.description.replace(/cartunina/gi, "cartulina");
   }
 
+  // Heredar interiorOptions por defecto desde localProductsData solo si el producto remoto aún no tiene el campo definido
+  if (sanitized.interiorOptions === undefined) {
+    const localMatch = (localProductsData as Product[]).find(
+      (lp) => lp.id === sanitized.id || lp.slug === sanitized.slug
+    );
+    if (localMatch?.interiorOptions && localMatch.interiorOptions.length > 0) {
+      sanitized.interiorOptions = localMatch.interiorOptions;
+    }
+  }
+
   return sanitized;
 }
 
@@ -307,6 +317,9 @@ export async function saveProduct(product: Partial<Product>): Promise<Product> {
     promoKitSlug: product.promoKitSlug || undefined,
     inStock: product.inStock !== undefined ? product.inStock : true,
     images: product.images && product.images.length > 0 ? product.images : [],
+    ...(product.interiorOptions !== undefined
+      ? { interiorOptions: product.interiorOptions }
+      : {}),
   };
 
   // Revertir eliminación si existía previamente

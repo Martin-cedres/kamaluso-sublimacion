@@ -1,11 +1,12 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ShoppingCart, Plus, Minus } from "lucide-react";
-import { Product } from "@/types";
+import { ShoppingCart, Plus, Minus, Layers } from "lucide-react";
+import { Product, hasActiveInteriorOptions } from "@/types";
 import { useCart } from "@/components/cart/CartContext";
+import { InteriorSelectorModal } from "./InteriorSelectorModal";
 
 interface ProductCardProps {
   product: Product;
@@ -14,13 +15,26 @@ interface ProductCardProps {
 
 export function ProductCard({ product, priority = false }: ProductCardProps) {
   const { cart, addToCart, updateQuantity } = useCart();
+  const [isInteriorModalOpen, setIsInteriorModalOpen] = useState(false);
 
-  const cartItem = cart.find((item) => item.product.id === product.id);
-  const currentQuantity = cartItem ? cartItem.quantity : 0;
+  const requiresInterior = hasActiveInteriorOptions(product);
+  const matchingItems = cart.filter((item) => item.product.id === product.id);
+  const currentQuantity = matchingItems.reduce((sum, item) => sum + item.quantity, 0);
+
+  const handleOpenInteriorModal = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!product.inStock) return;
+    setIsInteriorModalOpen(true);
+  };
 
   const handleInitialAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    if (requiresInterior) {
+      setIsInteriorModalOpen(true);
+      return;
+    }
     addToCart(product, 1, false);
   };
 
@@ -37,6 +51,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
   };
 
   return (
+    <>
     <Link
       href={`/p/${product.slug}`}
       prefetch={false}
@@ -103,7 +118,29 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
             </div>
           </div>
 
-          {currentQuantity > 0 ? (
+          {requiresInterior ? (
+            <button
+              type="button"
+              onClick={handleOpenInteriorModal}
+              disabled={!product.inStock}
+              className={`w-full py-3 px-4 rounded-2xl font-extrabold text-xs sm:text-sm transition-all shadow-sm flex items-center justify-center gap-2 active:scale-98 ${
+                product.inStock
+                  ? "bg-brand-600 hover:bg-brand-700 text-white shadow-brand-600/20"
+                  : "bg-slate-200 text-slate-700 cursor-not-allowed shadow-none"
+              }`}
+              aria-label={product.inStock ? `Elegir interior: ${product.name}` : `Agotado: ${product.name}`}
+              title={product.inStock ? "Elegir diseño interior del kit" : "Producto agotado"}
+            >
+              <Layers className="w-4 h-4 text-white flex-shrink-0" />
+              <span>
+                {!product.inStock
+                  ? "Agotado"
+                  : currentQuantity > 0
+                  ? `Elegir interior (${currentQuantity} en carrito)`
+                  : "Elegir interior"}
+              </span>
+            </button>
+          ) : currentQuantity > 0 ? (
             /* Full-Width Selector de Cantidad Convertible Inline [-] N [+] */
             <div
               onClick={(e) => {
@@ -154,5 +191,13 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         </div>
       </div>
     </Link>
+    {requiresInterior && (
+      <InteriorSelectorModal
+        isOpen={isInteriorModalOpen}
+        onClose={() => setIsInteriorModalOpen(false)}
+        product={product}
+      />
+    )}
+    </>
   );
 }

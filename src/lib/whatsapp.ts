@@ -1,4 +1,4 @@
-import { CartItem } from "@/types";
+import { CartItem, formatSelectedOptions } from "@/types";
 
 // Número de WhatsApp oficial de Kamaluso (San José, Uruguay: 098615074)
 export const KAMALUSO_WHATSAPP = "59898615074";
@@ -94,7 +94,11 @@ export function buildWhatsAppUrl(cartItems: CartItem[]): string {
   cartItems.forEach((item, index) => {
     const subtotal = item.product.price * item.quantity;
     total += subtotal;
+    const optionsText = formatSelectedOptions(item.selectedOptions);
     message += `${index + 1}. *${item.product.name}*\n`;
+    if (optionsText) {
+      message += `   • ${optionsText}\n`;
+    }
     message += `   • Cantidad: ${item.quantity} unid.\n`;
     message += `   • Precio: $${item.product.price} UYU c/u\n`;
     message += `   • Subtotal: $${subtotal} UYU\n\n`;

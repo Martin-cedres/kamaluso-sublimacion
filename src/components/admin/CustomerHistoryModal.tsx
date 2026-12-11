@@ -484,7 +484,15 @@ export default function CustomerHistoryModal({
                       const itemsText =
                         Array.isArray(order.items) && order.items.length > 0
                           ? order.items
-                              .map((i) => `${i.product.name} (x${i.quantity})`)
+                              .map((i) => {
+                                const opts = i.selectedOptions
+                                  ? Object.entries(i.selectedOptions)
+                                      .filter(([, v]) => Boolean(v))
+                                      .map(([k, v]) => `${k}: ${v}`)
+                                      .join(" · ")
+                                  : "";
+                                return `${i.product.name}${opts ? ` [${opts}]` : ""} (x${i.quantity})`;
+                              })
                               .join(", ")
                           : "Pedido sin detalle de ítems";
 

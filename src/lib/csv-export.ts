@@ -71,7 +71,15 @@ export function exportOrdersToCsv(orders: Order[], suffix?: string): void {
     const items = Array.isArray(order.items) ? order.items : [];
     const totalQty = items.reduce((sum, it) => sum + (Number(it.quantity) || 0), 0);
     const itemsDetail = items
-      .map((it) => `${it.product?.name || "Producto"} (x${it.quantity || 1})`)
+      .map((it) => {
+        const opts = it.selectedOptions
+          ? Object.entries(it.selectedOptions)
+              .filter(([, v]) => Boolean(v))
+              .map(([k, v]) => `${k}: ${v}`)
+              .join(" · ")
+          : "";
+        return `${it.product?.name || "Producto"}${opts ? ` [${opts}]` : ""} (x${it.quantity || 1})`;
+      })
       .join(", ");
     const shippingCost = resolveOrderShippingCost(order);
     const subtotal =

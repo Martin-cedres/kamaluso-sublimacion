@@ -1,3 +1,12 @@
+export interface InteriorOption {
+  id: string;
+  label: string;
+  image: string;
+  inStock?: boolean;
+}
+
+export const INTERIOR_OPTION_KEY = "Diseño interior";
+
 export interface Product {
   id: string;
   name: string;
@@ -13,6 +22,7 @@ export interface Product {
   catalogVersion?: number;
   hasPromoKit?: boolean;
   promoKitSlug?: string;
+  interiorOptions?: InteriorOption[];
   variants?: {
     name: string;
     options: string[];
@@ -29,6 +39,40 @@ export interface CartItem {
   product: Product;
   quantity: number;
   selectedOptions?: Record<string, string>;
+  selectedImage?: string;
+}
+
+export function getCartItemKey(
+  productId: string,
+  selectedOptions?: Record<string, string>
+): string {
+  if (!selectedOptions) return productId;
+  const entries = Object.entries(selectedOptions)
+    .filter(([, val]) => Boolean(val && val.trim()))
+    .sort(([a], [b]) => a.localeCompare(b));
+  if (entries.length === 0) return productId;
+  return `${productId}::${entries.map(([k, v]) => `${k}=${v.trim()}`).join("|")}`;
+}
+
+export function formatSelectedOptions(
+  selectedOptions?: Record<string, string>
+): string {
+  if (!selectedOptions) return "";
+  return Object.entries(selectedOptions)
+    .filter(([, val]) => Boolean(val && val.trim()))
+    .map(([k, v]) => `${k}: ${v.trim()}`)
+    .join(" · ");
+}
+
+export function hasActiveInteriorOptions(
+  product?: Pick<Product, "interiorOptions"> | null
+): boolean {
+  if (!product?.interiorOptions || product.interiorOptions.length === 0) {
+    return false;
+  }
+  return product.interiorOptions.some(
+    (opt) => Boolean(opt.label && opt.label.trim())
+  );
 }
 
 export type OrderStatus = "pendiente" | "pago_confirmado" | "en_preparacion" | "despachado" | "cancelado";
