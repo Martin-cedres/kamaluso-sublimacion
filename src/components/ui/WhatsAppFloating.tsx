@@ -1,12 +1,14 @@
 "use client";
 
 import React from "react";
+import { usePathname } from "next/navigation";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { KAMALUSO_WHATSAPP } from "@/lib/whatsapp";
 import { useCart } from "@/components/cart/CartContext";
 
 export function WhatsAppFloating() {
-  const { isCartOpen } = useCart();
+  const pathname = usePathname();
+  const { isCartOpen, totalItems } = useCart();
 
   const whatsappUrl = `https://wa.me/${KAMALUSO_WHATSAPP}?text=${encodeURIComponent(
     "¡Hola Kamaluso! Quisiera realizar una consulta sobre los insumos y papelería sublimable."
@@ -14,8 +16,18 @@ export function WhatsAppFloating() {
 
   if (isCartOpen) return null;
 
+  const hasMobileCartBar =
+    totalItems > 0 &&
+    !pathname?.startsWith("/checkout") &&
+    !pathname?.startsWith("/admin");
+
   return (
-    <div className="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-40 flex items-center font-sans" data-nosnippet>
+    <div
+      className={`fixed right-3 sm:bottom-5 sm:right-5 z-40 flex items-center font-sans transition-all ${
+        hasMobileCartBar ? "bottom-20 md:bottom-5" : "bottom-3"
+      }`}
+      data-nosnippet
+    >
       <a
         href={whatsappUrl}
         target="_blank"

@@ -4,12 +4,14 @@ import { Raleway, Open_Sans } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { HideOnCheckout } from "@/components/layout/HideOnCheckout";
 import { CartProvider } from "@/components/cart/CartContext";
 import { SiteNoticeExperience } from "@/components/notice/SiteNoticeExperience";
 import { getServerSiteNotice } from "@/lib/site-notice-server";
 import { KAMALUSO_ORGANIZATION_SCHEMA } from "@/lib/schema";
 
 const CartDrawer = dynamic(() => import("@/components/cart/CartDrawer").then((mod) => mod.CartDrawer));
+const MobileCartBar = dynamic(() => import("@/components/cart/MobileCartBar").then((mod) => mod.MobileCartBar));
 const WebMcpProvider = dynamic(() => import("@/components/agent/WebMcpProvider").then((mod) => mod.WebMcpProvider));
 const WhatsAppFloating = dynamic(() => import("@/components/ui/WhatsAppFloating").then((mod) => mod.WhatsAppFloating));
 
@@ -136,8 +138,11 @@ export default async function RootLayout({
           <SiteNoticeExperience initialNotice={initialNotice} />
           <Header />
           <main id="main-content" className="flex-grow">{children}</main>
-          <Footer />
+          <HideOnCheckout>
+            <Footer />
+          </HideOnCheckout>
           <CartDrawer />
+          <MobileCartBar />
           <WhatsAppFloating />
         </CartProvider>
       </body>

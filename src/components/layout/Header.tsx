@@ -12,6 +12,13 @@ const LOGO_URL = "/logo-header.png";
 
 let clientProductsCache: Product[] | null = null;
 
+function normalizeSearchText(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
 function HeaderSearchInput() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -55,12 +62,13 @@ function HeaderSearchInput() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const matchingProducts = query.trim()
+  const normalizedQuery = normalizeSearchText(query.trim());
+  const matchingProducts = normalizedQuery
     ? products.filter(
         (p) =>
-          p.name.toLowerCase().includes(query.toLowerCase()) ||
-          p.description.toLowerCase().includes(query.toLowerCase()) ||
-          p.category.toLowerCase().includes(query.toLowerCase())
+          normalizeSearchText(p.name).includes(normalizedQuery) ||
+          normalizeSearchText(p.description).includes(normalizedQuery) ||
+          normalizeSearchText(p.category).includes(normalizedQuery)
       )
     : [];
 
@@ -225,6 +233,7 @@ function HeaderSearchInput() {
 }
 
 export function Header() {
+  const pathname = usePathname();
   const { totalItems, setIsCartOpen } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [customerSession, setCustomerSession] = useState<{
@@ -259,6 +268,10 @@ export function Header() {
   const firstName = customerSession?.name
     ? customerSession.name.trim().split(/\s+/)[0]
     : null;
+
+  if (pathname?.startsWith("/checkout")) {
+    return null;
+  }
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-sm">

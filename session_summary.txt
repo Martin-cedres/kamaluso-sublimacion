@@ -2416,3 +2416,21 @@ DESPLIEGUE A PRODUCCIÓN: REGLAS Y COSTOS DE ENVÍO (CORREO, COTMI, DAC)
   - Modal de detalle de pedidos en Admin (src/app/admin/page.tsx), ManualOrderModal.tsx, CustomerHistoryModal.tsx y exportación CSV (src/lib/csv-export.ts) ahora muestran el diseño interior elegido.
   - Descripción de kit-x10 en data/products.json actualizada para indicar selección directa desde el selector.
   - Verificación npx tsc --noEmit: OK (0 errores).
+
+---
+[2026-12-12] Mejoras UX Checkout y selección de Departamento:
+- Eliminado el valor por defecto "Montevideo" en Checkout (`src/app/checkout/page.tsx`) y Mi Cuenta (`src/components/customer/MiCuentaClient.tsx`), reemplazado por placeholder explícito obligatorio ("Seleccioná tu departamento...") con validación inline y foco automático.
+- Protegida la restauración de `localStorage` para no recargar "Montevideo" de sesiones viejas vacías (`departmentExplicit`).
+- Ordenado alfabéticamente `URUGUAY_DEPARTMENTS` en `src/lib/checkout-constants.ts`.
+- Agregado resumen visual del destino en la tarjeta sticky de Resumen del Pedido, placeholder contextual de ciudad para Montevideo, y reset seguro de medio de pago al cambiar desde retiro en taller ("efectivo" -> "brou").
+- Eliminados los fallbacks silenciosos `|| "Montevideo"` en `src/app/api/customer/me/route.ts`, `src/lib/server-orders.ts`, `src/lib/server-customers.ts` y `src/lib/orders.ts` (con validación HTTP 400 en PUT `/api/customer/me` cuando corresponde).
+- Verificado con `npx tsc --noEmit` sin errores.
+
+---
+[2026-12-12] Mejoras integrales de confiabilidad, conversión móvil y UX:
+- Checkout (`src/app/checkout/page.tsx`) y `src/lib/orders.ts`: `saveOrder` con modo estricto (`strict: true`, 2 intentos) para evitar pedidos fantasma si falla la conexión; validación de teléfono uruguayo (mín. 8 dígitos); aviso de cobertura para agencia COTMI fuera de San José/Montevideo; logo unificado a `/logo-header.png` (también en `src/app/checkout/success/page.tsx`).
+- Layout limpio en `/checkout/*`: ocultado `Header` global (`src/components/layout/Header.tsx`) y `Footer` mediante wrapper `src/components/layout/HideOnCheckout.tsx` manteniendo `Footer` como Server Component.
+- Conversión móvil: nueva barra sticky inferior `src/components/cart/MobileCartBar.tsx` montada en `src/app/layout.tsx`, con ajuste de posición en `src/components/ui/WhatsAppFloating.tsx` para evitar solapamiento.
+- Carrito y catálogo: confirmación inline antes de vaciar en `src/components/cart/CartDrawer.tsx`; búsqueda insensible a tildes en `src/components/products/ProductGrid.tsx` y `src/components/layout/Header.tsx`.
+- Mi Cuenta (`src/components/customer/MiCuentaClient.tsx`): apertura de `InteriorSelectorModal` en "Tus Insumos Habituales" cuando el producto requiere elegir interior.
+- Verificado con `npx tsc --noEmit` y `npm run build` (80/80 rutas OK).

@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Customer, Order, OrderStatus, Product } from "@/types";
+import { Customer, Order, OrderStatus, Product, hasActiveInteriorOptions } from "@/types";
 import { CustomerTopProduct, resolveShippingMethodNameFromCustomer } from "@/lib/customers";
 import {
   CUSTOMER_PAYMENT_METHODS,
@@ -15,6 +15,7 @@ import {
 } from "@/lib/checkout-constants";
 import { useCart } from "@/components/cart/CartContext";
 import { CustomerOtpLoginCard } from "@/components/customer/CustomerOtpLoginCard";
+import { InteriorSelectorModal } from "@/components/products/InteriorSelectorModal";
 import {
   ShoppingBag,
   Package,
@@ -95,7 +96,7 @@ export default function MiCuentaClient() {
   const [company, setCompany] = useState("");
   const [deliveryMode, setDeliveryMode] = useState<"agencia" | "domicilio" | "local">("agencia");
   const [shippingAgency, setShippingAgency] = useState<"dac" | "correo" | "cotmi">("dac");
-  const [department, setDepartment] = useState("Montevideo");
+  const [department, setDepartment] = useState("");
   const [city, setCity] = useState("");
   const [address, setAddress] = useState("");
   const [observations, setObservations] = useState("");
@@ -103,6 +104,7 @@ export default function MiCuentaClient() {
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [profileSavedMsg, setProfileSavedMsg] = useState<string | null>(null);
   const [profileErrorMsg, setProfileErrorMsg] = useState<string | null>(null);
+  const [interiorModalProduct, setInteriorModalProduct] = useState<Product | null>(null);
 
   const hydrateProfileForm = useCallback((c: Customer | null) => {
     if (!c) return;
@@ -131,7 +133,7 @@ export default function MiCuentaClient() {
       setShippingAgency("dac");
     }
 
-    setDepartment(c.department || "Montevideo");
+    setDepartment(c.department || "");
     setCity(c.city || "");
     setAddress(
       nextDelivery === "agencia"
@@ -282,6 +284,11 @@ export default function MiCuentaClient() {
 
     if (!name.trim()) {
       setProfileErrorMsg("Ingresá tu nombre completo o empresa.");
+      return;
+    }
+
+    if (deliveryMode !== "local" && !department.trim()) {
+      setProfileErrorMsg("Seleccioná tu departamento de destino.");
       return;
     }
 
@@ -724,7 +731,8 @@ export default function MiCuentaClient() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {topProducts.map((tp) => {
                 const live = findLiveProduct({ id: tp.productId, name: tp.name });
-                const inCart = live
+                const requiresInterior = live ? hasActiveInteriorOptions(live) : false;
+                const inCart = live && !requiresInterior
                   ? cart.find((c) => c.product.id === live.id)
                   : undefined;
 
@@ -795,6 +803,15 @@ export default function MiCuentaClient() {
                               <Plus className="w-3.5 h-3.5" />
                             </button>
                           </div>
+                        ) : requiresInterior ? (
+                          <button
+                            type="button"
+                            onClick={() => setInteriorModalProduct(live)}
+                            className="px-3.5 py-2 bg-pink-600 hover:bg-pink-700 text-white font-extrabold rounded-xl text-xs inline-flex items-center gap-1.5 transition cursor-pointer"
+                          >
+                            <ShoppingCart className="w-3.5 h-3.5" />
+                            <span>Elegir interior</span>
+                          </button>
                         ) : (
                           <button
                             type="button"
@@ -981,15 +998,21 @@ export default function MiCuentaClient() {
 
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">
-                    Departamento
+                    Departamento <span className="text-pink-600">*</span>
                   </label>
                   <select
+                    required
                     value={department}
                     onChange={(e) => setDepartment(e.target.value)}
-                    className="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-bold bg-white text-slate-900"
+                    className={`w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm bg-white ${
+                      department ? "font-bold text-slate-900" : "font-medium text-slate-400"
+                    }`}
                   >
+                    <option value="" disabled>
+                      Seleccioná tu departamento...
+                    </option>
                     {URUGUAY_DEPARTMENTS.map((dep) => (
-                      <option key={dep} value={dep}>
+                      <option key={dep} value={dep} className="text-slate-900 font-medium">
                         {dep}
                       </option>
                     ))}
@@ -1083,6 +1106,14 @@ export default function MiCuentaClient() {
             </button>
           </div>
         </form>
+      )}
+
+      {interiorModalProduct && (
+        <InteriorSelectorModal
+          isOpen={Boolean(interiorModalProduct)}
+          onClose={() => setInteriorModalProduct(null)}
+          product={interiorModalProduct}
+        />
       )}
     </div>
   );

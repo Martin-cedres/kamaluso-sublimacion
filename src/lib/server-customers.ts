@@ -38,7 +38,7 @@ export function customerToSupabaseRow(c: Customer): SupabaseCustomerRow {
     name: c.name || "Cliente",
     phone: c.phone || "",
     email: c.email || "",
-    department: c.department || "Montevideo",
+    department: c.department || "",
     city: c.city || "",
     address: c.address || "",
     delivery_type: c.deliveryType || "domicilio",
@@ -63,7 +63,7 @@ export function supabaseRowToCustomer(row: SupabaseCustomerRow): Customer {
     name: row.name || "Cliente",
     phone: row.phone || "",
     email: row.email || "",
-    department: row.department || "Montevideo",
+    department: row.department || "",
     city: row.city || "",
     address: row.address || "",
     deliveryType: row.delivery_type || "domicilio",
@@ -317,7 +317,7 @@ export async function upsertServerCustomer(
       department:
         body.department !== undefined && body.department.trim()
           ? body.department.trim()
-          : existing.department || "Montevideo",
+          : existing.department || "",
       city: resolveOptional(body.city, existing.city, ""),
       address: resolveOptional(body.address, existing.address, ""),
       deliveryType:
@@ -371,7 +371,7 @@ export async function upsertServerCustomer(
       name: trimmedName || "Cliente",
       phone: trimmedPhone,
       email: normalizedEmail,
-      department: (body.department || "").trim() || "Montevideo",
+      department: (body.department || "").trim(),
       city: (body.city || "").trim(),
       address: (body.address || "").trim(),
       deliveryType: body.deliveryType || derivedShip?.deliveryType || "domicilio",

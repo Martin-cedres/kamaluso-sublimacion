@@ -20,8 +20,7 @@ import {
   Sparkles,
 } from "lucide-react";
 
-const LOGO_URL =
-  "https://904ccf23c3.clvaw-cdnwnd.com/4bd87ba30f406d392c872d4e916d45ca/200000163-7555a7555c/LOGO.png?ph=904ccf23c3";
+const LOGO_URL = "/logo-header.png";
 
 function CheckoutSuccessContent() {
   const searchParams = useSearchParams();

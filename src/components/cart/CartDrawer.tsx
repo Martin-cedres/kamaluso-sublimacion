@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCart } from "./CartContext";
@@ -18,6 +18,7 @@ import {
 
 export function CartDrawer() {
   const router = useRouter();
+  const [confirmClear, setConfirmClear] = useState(false);
   const {
     cart,
     removeFromCart,
@@ -27,6 +28,12 @@ export function CartDrawer() {
     isCartOpen,
     setIsCartOpen,
   } = useCart();
+
+  useEffect(() => {
+    if (!isCartOpen || cart.length === 0) {
+      setConfirmClear(false);
+    }
+  }, [isCartOpen, cart.length]);
 
   if (!isCartOpen) return null;
 
@@ -108,14 +115,37 @@ export function CartDrawer() {
                   <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
                     Insumos seleccionados ({cart.length})
                   </span>
-                  <button
-                    onClick={clearCart}
-                    className="text-xs font-bold text-slate-400 hover:text-red-600 transition-colors flex items-center gap-1 hover:underline"
-                    title="Vaciar todo el carrito"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>Vaciar</span>
-                  </button>
+                  {confirmClear ? (
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          clearCart();
+                          setConfirmClear(false);
+                        }}
+                        className="text-[11px] font-extrabold text-white bg-red-600 hover:bg-red-700 px-2.5 py-1 rounded-lg transition cursor-pointer"
+                      >
+                        ¿Vaciar todo?
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmClear(false)}
+                        className="text-[11px] font-bold text-slate-500 hover:text-slate-800 px-1.5 py-1 transition cursor-pointer"
+                      >
+                        No
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmClear(true)}
+                      className="text-xs font-bold text-slate-400 hover:text-red-600 transition-colors flex items-center gap-1 hover:underline cursor-pointer"
+                      title="Vaciar todo el carrito"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Vaciar</span>
+                    </button>
+                  )}
                 </div>
 
                 <div className="space-y-3">

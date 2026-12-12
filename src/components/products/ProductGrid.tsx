@@ -12,6 +12,13 @@ interface ProductGridProps {
   initialProducts: Product[];
 }
 
+function normalizeSearchText(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
 export function ProductGrid({ initialProducts }: ProductGridProps) {
   const searchParams = useSearchParams();
   const urlQuery = searchParams.get("q") || "";
@@ -38,14 +45,15 @@ export function ProductGrid({ initialProducts }: ProductGridProps) {
   }, [initialProducts]);
 
   const filteredProducts = React.useMemo(() => {
-    const term = searchTerm.trim().toLowerCase();
+    const term = normalizeSearchText(searchTerm.trim());
     return productsList.filter((product) => {
       const matchesCategory =
         selectedCategory === "todos" || product.category === selectedCategory;
       const matchesSearch =
         !term ||
-        product.name.toLowerCase().includes(term) ||
-        product.description.toLowerCase().includes(term);
+        normalizeSearchText(product.name).includes(term) ||
+        normalizeSearchText(product.description).includes(term) ||
+        normalizeSearchText(product.category).includes(term);
 
       return matchesCategory && matchesSearch;
     });

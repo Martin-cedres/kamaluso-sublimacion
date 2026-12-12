@@ -78,7 +78,7 @@ export default function CheckoutPage() {
   // Modalidad de Entrega: "agencia" | "domicilio" | "local"
   const [deliveryMode, setDeliveryMode] = useState<"agencia" | "domicilio" | "local">("agencia");
   const [shippingAgency, setShippingAgency] = useState<"dac" | "correo" | "cotmi">("dac");
-  const [customerDepartment, setCustomerDepartment] = useState("Montevideo");
+  const [customerDepartment, setCustomerDepartment] = useState("");
   const [customerCity, setCustomerCity] = useState("");
   const [agencyBranch, setAgencyBranch] = useState("");
   const [homeAddress, setHomeAddress] = useState("");
@@ -143,7 +143,8 @@ export default function CheckoutPage() {
 
     if (
       c.paymentMethodId &&
-      PAYMENT_METHODS.some((pm) => pm.id === c.paymentMethodId)
+      PAYMENT_METHODS.some((pm) => pm.id === c.paymentMethodId) &&
+      (c.paymentMethodId !== "efectivo" || resolvedDelivery === "local")
     ) {
       setPaymentMethod(c.paymentMethodId);
     }
@@ -158,7 +159,17 @@ export default function CheckoutPage() {
         if (parsed.email) setCustomerEmail(parsed.email);
         if (parsed.name) setCustomerName(parsed.name);
         if (parsed.phone) setCustomerPhone(parsed.phone);
-        if (parsed.department) setCustomerDepartment(parsed.department);
+        if (
+          parsed.department &&
+          (parsed.departmentExplicit ||
+            parsed.city ||
+            parsed.email ||
+            parsed.name ||
+            parsed.homeAddress ||
+            parsed.agencyBranch)
+        ) {
+          setCustomerDepartment(parsed.department);
+        }
         if (parsed.city) setCustomerCity(parsed.city);
         if (parsed.deliveryMode) setDeliveryMode(parsed.deliveryMode);
         if (parsed.shippingAgency) setShippingAgency(parsed.shippingAgency);
@@ -202,6 +213,7 @@ export default function CheckoutPage() {
           name: customerName,
           phone: customerPhone,
           department: customerDepartment,
+          departmentExplicit: Boolean(customerDepartment),
           city: customerCity,
           deliveryMode,
           shippingAgency,
@@ -330,9 +342,18 @@ export default function CheckoutPage() {
 
     if (!customerPhone.trim()) {
       errors.phone = "Ingresa tu número de Teléfono o WhatsApp.";
+    } else {
+      const phoneDigits = customerPhone.replace(/\D/g, "");
+      if (phoneDigits.length < 8) {
+        errors.phone = "Ingresa un número válido de al menos 8 dígitos (ej. 099 123 456).";
+      }
     }
 
     if (deliveryMode !== "local") {
+      if (!customerDepartment.trim()) {
+        errors.department = "Seleccioná tu departamento de destino.";
+      }
+
       if (!customerCity.trim()) {
         errors.city = "Ingresa tu Ciudad o Localidad de destino.";
       }
@@ -451,11 +472,16 @@ export default function CheckoutPage() {
       );
     } catch {}
 
-    // 1. Guardar Pedido localmente y en Vercel Blob
+    // 1. Guardar Pedido en servidor (con reintento estricto para evitar pedidos fantasma)
     try {
-      await saveOrder(orderPayload as any);
+      await saveOrder(orderPayload, { strict: true });
     } catch (err) {
-      console.warn("Aviso al guardar orden:", err);
+      console.error("Error crítico al guardar orden:", err);
+      setErrorMessage(
+        "No pudimos registrar tu pedido por un problema de conexión. Tu carrito sigue intacto; por favor intentá confirmar nuevamente en unos segundos."
+      );
+      setIsSubmitting(false);
+      return;
     }
 
     // 2. Registrar o actualizar cliente en base de datos CRM
@@ -591,9 +617,10 @@ export default function CheckoutPage() {
           <Link href="/" className="flex items-center gap-2.5 group">
             <div className="w-9 h-9 relative flex-shrink-0">
               <Image
-                src="https://904ccf23c3.clvaw-cdnwnd.com/4bd87ba30f406d392c872d4e916d45ca/200000163-7555a7555c/LOGO.png?ph=904ccf23c3"
+                src="/logo-header.png"
                 alt="Kamaluso Logo"
                 fill
+                sizes="36px"
                 className="object-contain"
               />
             </div>
@@ -909,6 +936,7 @@ export default function CheckoutPage() {
                   type="button"
                   onClick={() => {
                     setDeliveryMode("agencia");
+                    if (paymentMethod === "efectivo") setPaymentMethod("brou");
                     setFieldErrors({});
                   }}
                   className={`py-3 px-3 rounded-xl text-xs font-extrabold flex flex-col items-center justify-center gap-1 transition-all ${
@@ -926,6 +954,7 @@ export default function CheckoutPage() {
                   type="button"
                   onClick={() => {
                     setDeliveryMode("domicilio");
+                    if (paymentMethod === "efectivo") setPaymentMethod("brou");
                     setFieldErrors({});
                   }}
                   className={`py-3 px-3 rounded-xl text-xs font-extrabold flex flex-col items-center justify-center gap-1 transition-all ${
@@ -1030,6 +1059,17 @@ export default function CheckoutPage() {
                         );
                       })}
                     </div>
+                    {shippingAgency === "cotmi" &&
+                      customerDepartment &&
+                      customerDepartment !== "San José" &&
+                      customerDepartment !== "Montevideo" && (
+                        <div className="mt-2.5 p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-900 font-semibold flex items-start gap-2">
+                          <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                          <span>
+                            <strong>Aviso de cobertura COTMI:</strong> COTMI opera principalmente en la línea Ruta 1 (San José y Montevideo). Para <strong>{customerDepartment}</strong>, te recomendamos elegir <strong>DAC</strong> o <strong>Correo Uruguayo</strong> (salvo que retires en sucursal de Montevideo o San José).
+                          </span>
+                        </div>
+                      )}
                   </div>
 
                   {/* Departamento y Ciudad */}
@@ -1039,16 +1079,40 @@ export default function CheckoutPage() {
                         Departamento de Destino <span className="text-pink-600">*</span>
                       </label>
                       <select
+                        id="field-department"
+                        required
                         value={customerDepartment}
-                        onChange={(e) => setCustomerDepartment(e.target.value)}
-                        className="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-900 focus:ring-2 focus:ring-pink-500 focus:outline-none"
+                        onChange={(e) => {
+                          setCustomerDepartment(e.target.value);
+                          if (fieldErrors.department) {
+                            setFieldErrors((p) => ({ ...p, department: "" }));
+                          }
+                        }}
+                        className={`w-full px-3 py-2.5 border rounded-xl text-xs sm:text-sm bg-white focus:outline-none transition ${
+                          customerDepartment
+                            ? "font-bold text-slate-900"
+                            : "font-medium text-slate-400"
+                        } ${
+                          fieldErrors.department
+                            ? "border-red-500 ring-2 ring-red-400/20 bg-red-50/20"
+                            : "border-slate-300 focus:ring-2 focus:ring-pink-500"
+                        }`}
                       >
+                        <option value="" disabled>
+                          Seleccioná tu departamento...
+                        </option>
                         {URUGUAY_DEPARTMENTS.map((dep) => (
-                          <option key={dep} value={dep}>
+                          <option key={dep} value={dep} className="text-slate-900 font-medium">
                             {dep}
                           </option>
                         ))}
                       </select>
+                      {fieldErrors.department && (
+                        <p className="text-[11px] text-red-600 font-bold mt-1 flex items-center gap-1">
+                          <AlertCircle className="w-3.5 h-3.5" />
+                          <span>{fieldErrors.department}</span>
+                        </p>
+                      )}
                     </div>
 
                     <div>
@@ -1058,7 +1122,11 @@ export default function CheckoutPage() {
                       <input
                         id="field-city"
                         type="text"
-                        placeholder="Ej. Las Piedras, Maldonado, Salto..."
+                        placeholder={
+                          customerDepartment === "Montevideo"
+                            ? "Ej. Montevideo (o tu barrio: Pocitos, Centro...)"
+                            : "Ej. Las Piedras, Maldonado, Salto..."
+                        }
                         value={customerCity}
                         onChange={(e) => {
                           setCustomerCity(e.target.value);
@@ -1375,6 +1443,32 @@ export default function CheckoutPage() {
                     </span>
                     <span className="text-xs font-bold text-slate-500 ml-1">UYU</span>
                   </div>
+                </div>
+              </div>
+
+              {/* Resumen visual del destino seleccionado */}
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-[11px] flex items-start gap-2">
+                <MapPin className="w-4 h-4 text-pink-600 flex-shrink-0 mt-0.5" />
+                <div className="min-w-0">
+                  <span className="font-extrabold text-slate-800 block leading-tight">
+                    {getFullShippingMethodName()}
+                  </span>
+                  {deliveryMode === "local" ? (
+                    <span className="text-slate-500">San José de Mayo, San José</span>
+                  ) : customerDepartment ? (
+                    <span className="text-slate-600 break-words">
+                      {[customerCity.trim(), customerDepartment].filter(Boolean).join(", ")}
+                      {deliveryMode === "agencia" && agencyBranch.trim()
+                        ? ` • ${agencyBranch.trim()}`
+                        : deliveryMode === "domicilio" && homeAddress.trim()
+                        ? ` • ${homeAddress.trim()}`
+                        : ""}
+                    </span>
+                  ) : (
+                    <span className="text-amber-700 font-bold">
+                      Falta seleccionar tu departamento de destino
+                    </span>
+                  )}
                 </div>
               </div>
 

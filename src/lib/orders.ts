@@ -142,7 +142,7 @@ export async function getAllOrders(): Promise<Order[]> {
 
 export async function saveOrder(
   orderData: Partial<Order>,
-  options?: { skipCustomerSync?: boolean; customerId?: string }
+  options?: { skipCustomerSync?: boolean; customerId?: string; strict?: boolean }
 ): Promise<Order> {
   const id = orderData.id || `KAM-${Date.now().toString().slice(-6)}`;
   removeDeletedOrderId(id);
@@ -167,7 +167,7 @@ export async function saveOrder(
       name: orderData.customer?.name || "Cliente",
       phone: orderData.customer?.phone || "",
       email: orderData.customer?.email || "",
-      department: orderData.customer?.department || "Montevideo",
+      department: orderData.customer?.department || "",
       city: orderData.customer?.city || "",
       address: orderData.customer?.address || "",
       observations,
@@ -214,23 +214,43 @@ export async function saveOrder(
   }
 
   // 2. API Cloud / Supabase Server / Local backend
-  try {
-    const res = await fetch("/api/orders", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...fullOrder,
-        skipCustomerSync: options?.skipCustomerSync,
-      }),
-    });
-    if (res.ok) {
-      const resData = await res.json();
-      if (resData.orders && Array.isArray(resData.orders)) {
-        saveLocalStoredOrders(resData.orders);
+  const maxAttempts = options?.strict ? 2 : 1;
+  let lastError: unknown = null;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...fullOrder,
+          skipCustomerSync: options?.skipCustomerSync,
+        }),
+      });
+      if (res.ok) {
+        const resData = await res.json();
+        if (resData.orders && Array.isArray(resData.orders)) {
+          saveLocalStoredOrders(resData.orders);
+        }
+        lastError = null;
+        break;
       }
+      const errBody = await res.json().catch(() => ({}));
+      lastError = new Error(errBody?.error || `Error del servidor (${res.status})`);
+    } catch (e) {
+      lastError = e;
+      console.error("Error al guardar pedido en API cloud", e);
     }
-  } catch (e) {
-    console.error("Error al guardar pedido en API cloud", e);
+
+    if (attempt < maxAttempts) {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+    }
+  }
+
+  if (lastError && options?.strict) {
+    throw lastError instanceof Error
+      ? lastError
+      : new Error("No pudimos registrar tu pedido en el servidor.");
   }
 
   return fullOrder;

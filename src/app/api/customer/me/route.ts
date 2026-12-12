@@ -123,14 +123,28 @@ export async function PUT(request: Request) {
       ? resolveShippingCompanyAndDelivery(body.shippingMethodName)
       : null;
 
+    const resolvedDeliveryType =
+      body.deliveryType || derived?.deliveryType || "agencia";
+    const cleanDepartment =
+      resolvedDeliveryType === "local"
+        ? "San José"
+        : (body.department || "").trim();
+
+    if (resolvedDeliveryType !== "local" && !cleanDepartment) {
+      return NextResponse.json(
+        { error: "Seleccioná tu departamento de destino." },
+        { status: 400 }
+      );
+    }
+
     const { customer } = await upsertServerCustomer({
       email: session.email,
       name: cleanName,
       phone: cleanPhone,
-      department: (body.department || "").trim() || "Montevideo",
+      department: cleanDepartment,
       city: (body.city || "").trim(),
       address: (body.address || "").trim(),
-      deliveryType: body.deliveryType || derived?.deliveryType || "agencia",
+      deliveryType: resolvedDeliveryType,
       shippingCompany:
         body.shippingCompany || derived?.shippingCompany || "dac",
       shippingMethodName: (body.shippingMethodName || "").trim(),
