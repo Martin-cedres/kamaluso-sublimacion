@@ -1,6 +1,7 @@
 import nodemailer from "nodemailer";
 import { Resend } from "resend";
 import { resolveOrderShippingCost } from "@/types";
+import { getKamalusoTrackingUrl } from "@/lib/tracking-url";
 
 const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
@@ -585,6 +586,10 @@ export async function sendOrderEmails(input: SendOrderEmailsInput) {
                   <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-top: 28px; margin-bottom: 8px;">
                     <tr>
                       <td align="center">
+                        <a href="${getKamalusoTrackingUrl(displayOrderId)}" class="mobile-btn" style="background-color: #db2777; color: #ffffff; padding: 14px 26px; text-decoration: none; font-weight: 900; font-size: 14px; border-radius: 14px; display: inline-block; box-shadow: 0 4px 14px rgba(219, 39, 119, 0.30); text-align: center; letter-spacing: 0.3px; max-width: 100%; box-sizing: border-box; margin-bottom: 12px;">
+                          📦 Seguir mi pedido en vivo
+                        </a>
+                        <br />
                         <a href="${waCustomerLink}" class="mobile-btn" style="background-color: #16a34a; color: #ffffff; padding: 16px 28px; text-decoration: none; font-weight: 900; font-size: 14px; border-radius: 14px; display: inline-block; box-shadow: 0 4px 14px rgba(22, 163, 74, 0.35); text-align: center; letter-spacing: 0.3px; max-width: 100%; box-sizing: border-box;">
                           ${isMp ? "📲 SEGUIR ESTADO POR WHATSAPP (098 615 074)" : "📲 ENVIAR COMPROBANTE POR WHATSAPP (098 615 074)"}
                         </a>
@@ -602,7 +607,7 @@ export async function sendOrderEmails(input: SendOrderEmailsInput) {
                   <p style="margin: 0 0 4px 0; font-weight: 900; color: #881337; font-size: 13px;">KAMALUSO SUBLIMACIÓN URUGUAY</p>
                   <p style="margin: 0 0 6px 0; color: #9f1239; font-size: 12px; line-height: 1.4;">Fabricantes directos de tapas de 350g, agendas, cuadernos y blocks para sublimadores.</p>
                   <p style="margin: 0; font-size: 12px;">
-                    <a href="https://www.kamaluso.com" style="color: #be123c; text-decoration: none; font-weight: 800;">www.kamaluso.com</a> • WhatsApp: <strong>098 615 074</strong>
+                    <a href="https://www.kamaluso.com" style="color: #be123c; text-decoration: none; font-weight: 800;">www.kamaluso.com</a> • <a href="${getKamalusoTrackingUrl(displayOrderId)}" style="color: #be123c; text-decoration: underline; font-weight: 700;">Seguimiento del pedido</a> • WhatsApp: <strong>098 615 074</strong>
                   </p>
                 </td>
               </tr>
@@ -735,10 +740,15 @@ export async function sendOrderEmails(input: SendOrderEmailsInput) {
                       <tr>
                         <td align="center">
                           <a href="https://wa.me/${waPhoneLink}?text=${encodeURIComponent(
-                            `Hola ${customer?.name || ""}, te contactamos de Kamaluso Sublimación con respecto a tu pedido #${displayOrderId}.`
+                            `Hola ${customer?.name || ""}, te contactamos de Kamaluso Sublimación con respecto a tu pedido #${displayOrderId}. Seguí tu pedido aquí: ${getKamalusoTrackingUrl(displayOrderId)}`
                           )}" class="admin-btn" style="background-color: #16a34a; color: #ffffff; padding: 12px 20px; border-radius: 12px; text-decoration: none; font-size: 13px; font-weight: 800; display: inline-block; max-width: 100%; box-sizing: border-box;">
                             💬 Escribir al Cliente por WhatsApp
                           </a>
+                          <p style="margin: 8px 0 0 0; font-size: 12px;">
+                            <a href="${getKamalusoTrackingUrl(displayOrderId)}" style="color: #be123c; text-decoration: underline; font-weight: 700;">
+                              🔗 Abrir página pública de seguimiento
+                            </a>
+                          </p>
                         </td>
                       </tr>
                     </table>

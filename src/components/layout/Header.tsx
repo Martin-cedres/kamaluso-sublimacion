@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { ShoppingCart, Menu, X, Search, ArrowRight, ExternalLink, Instagram, User } from "lucide-react";
 import { useCart } from "@/components/cart/CartContext";
+import { KAMALUSO_TRACKING_BASE_URL } from "@/lib/tracking-url";
 import { Product } from "@/types";
 
 const LOGO_URL = "/logo-header.png";
@@ -382,6 +383,15 @@ export function Header() {
             <Link href="/recursos" className="hover:text-brand-600 transition-colors">
               Plantillas Gratis
             </Link>
+            <a
+              href={KAMALUSO_TRACKING_BASE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-brand-600 transition-colors inline-flex items-center gap-1"
+            >
+              <span>Seguí tu pedido</span>
+              <ExternalLink className="w-3 h-3 opacity-60" />
+            </a>
             <Link href="/contacto" className="hover:text-brand-600 transition-colors">
               Contacto
             </Link>
@@ -467,6 +477,16 @@ export function Header() {
           >
             🎁 Plantillas & Descargables
           </Link>
+          <a
+            href={KAMALUSO_TRACKING_BASE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setMobileMenuOpen(false)}
+            className="flex items-center justify-between py-2 hover:text-brand-600 text-sm font-bold text-pink-600 border-b border-slate-50"
+          >
+            <span>📦 Seguí tu pedido</span>
+            <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+          </a>
           <Link
             href="/mi-cuenta"
             onClick={() => setMobileMenuOpen(false)}

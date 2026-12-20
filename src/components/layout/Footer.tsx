@@ -4,6 +4,7 @@ import { MapPin, Mail, Heart, ExternalLink, Download, HelpCircle, Instagram } fr
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 
 import { CATEGORIES } from "@/lib/products";
+import { KAMALUSO_TRACKING_BASE_URL } from "@/lib/tracking-url";
 
 export function Footer() {
   return (
@@ -91,6 +92,17 @@ export function Footer() {
                 <Download className="w-3.5 h-3.5" />
                 <span>Plantillas PDF Descargables</span>
               </Link>
+            </li>
+            <li>
+              <a
+                href={KAMALUSO_TRACKING_BASE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-white transition-colors inline-flex items-center gap-1 text-pink-300 font-semibold"
+              >
+                <span>Seguí tu pedido</span>
+                <ExternalLink className="w-3 h-3 opacity-80" />
+              </a>
             </li>
             <li>
               <Link href="/faq" className="hover:text-white transition-colors flex items-center gap-1">

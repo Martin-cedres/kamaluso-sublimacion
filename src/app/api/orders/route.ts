@@ -40,6 +40,8 @@ export async function GET(request: Request) {
           shippingMethodName: found.shippingMethodName,
           paymentMethodId: found.paymentMethodId,
           status: found.status,
+          deliveryType: found.deliveryType || found.customer?.deliveryType,
+          createdAt: found.createdAt,
         },
       },
       { headers: cacheHeaders }

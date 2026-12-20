@@ -19,6 +19,7 @@ import {
   Send,
   Sparkles,
 } from "lucide-react";
+import { getKamalusoTrackingUrl } from "@/lib/tracking-url";
 
 const LOGO_URL = "/logo-header.png";
 
@@ -256,6 +257,20 @@ function CheckoutSuccessContent() {
                   )}
                 </button>
               </div>
+              {orderId && orderId !== "KAM-000000" && (
+                <div className="mt-3">
+                  <a
+                    href={getKamalusoTrackingUrl(orderId)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-extrabold text-pink-600 hover:text-pink-700 hover:underline transition-colors"
+                  >
+                    <Truck className="w-3.5 h-3.5" />
+                    <span>Seguí el estado de tu pedido en vivo</span>
+                    <ExternalLink className="w-3 h-3 opacity-80" />
+                  </a>
+                </div>
+              )}
 
               {/* Notificación de Correo Electrónico */}
               {email ? (
@@ -542,6 +557,18 @@ function CheckoutSuccessContent() {
                 </p>
               </div>
             </div>
+            {orderId && orderId !== "KAM-000000" && (
+              <a
+                href={getKamalusoTrackingUrl(orderId)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto flex-shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 bg-pink-600 hover:bg-pink-700 text-white font-extrabold rounded-2xl shadow-md text-xs uppercase tracking-wider transition hover:scale-[1.01] active:scale-95"
+              >
+                <Truck className="w-4 h-4" />
+                <span>Seguir mi pedido</span>
+                <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+              </a>
+            )}
           </div>
 
           {/* Enlace opcional a WhatsApp para enviar comprobante */}
