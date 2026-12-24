@@ -9,7 +9,7 @@ import { Product } from "@/types";
 import { KAMALUSO_WHATSAPP } from "@/lib/whatsapp";
 
 export const dynamicParams = true;
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export async function generateStaticParams() {
   const products = await getAllProducts();

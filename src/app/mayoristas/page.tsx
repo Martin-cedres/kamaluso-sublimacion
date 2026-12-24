@@ -6,7 +6,7 @@ import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { getAllProducts } from "@/lib/products";
 import { Product } from "@/types";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
   title: "Mayoristas Papelería Sublimable Uruguay | Kamaluso",

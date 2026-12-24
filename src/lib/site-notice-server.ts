@@ -14,7 +14,7 @@ const LOCAL_SITE_NOTICE_PATH = path.join(
   "data",
   "site-notice.json"
 );
-const CACHE_TTL_MS = 30_000;
+const CACHE_TTL_MS = 3_600_000;
 
 interface SiteNoticeCache {
   notice: SiteNoticeConfig;
@@ -93,7 +93,7 @@ export async function getServerSiteNotice(
           cache: "no-store",
         })
       : await fetch(DIRECT_BLOB_SITE_NOTICE_URL, {
-          next: { revalidate: 60, tags: ["site-notice"] },
+          next: { revalidate: 86400, tags: ["site-notice"] },
         });
 
     if (res.ok) {

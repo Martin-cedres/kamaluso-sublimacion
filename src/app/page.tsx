@@ -6,7 +6,7 @@ import { ProductGrid } from "@/components/products/ProductGrid";
 import { HomeSeoSection } from "@/components/home/HomeSeoSection";
 import { Flame } from "lucide-react";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
   title: "Kamaluso | Fábrica de Papelería Sublimable en Uruguay",

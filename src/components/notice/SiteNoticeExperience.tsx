@@ -51,20 +51,6 @@ function shouldAutoOpenPopup(activeNotice: SiteNoticeConfig): boolean {
   }
 }
 
-function isValidNoticeConfig(value: unknown): value is SiteNoticeConfig {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-  const candidate = value as Partial<SiteNoticeConfig>;
-  return (
-    typeof candidate.enabled === "boolean" &&
-    typeof candidate.showPopup === "boolean" &&
-    typeof candidate.showTopBar === "boolean" &&
-    typeof candidate.version === "number" &&
-    typeof candidate.cooldownHours === "number"
-  );
-}
-
 export function SiteNoticeExperience({ initialNotice }: SiteNoticeExperienceProps) {
   const pathname = usePathname();
   const isExcludedRoute = Boolean(
@@ -117,32 +103,6 @@ export function SiteNoticeExperience({ initialNotice }: SiteNoticeExperienceProp
 
     // Programar apertura inmediata (300ms) con la configuración SSR inicial
     scheduleAutoOpen(initialNotice);
-
-    // Sincronizar en paralelo para reflejar cambios recientes del admin
-    fetch("/api/site-notice", { cache: "no-store" })
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error("Failed to fetch site notice");
-        }
-        return res.json() as Promise<unknown>;
-      })
-      .then((data) => {
-        if (isCancelled || !isValidNoticeConfig(data)) return;
-        setNotice(data);
-
-        if (!data.enabled || !data.showPopup || !shouldAutoOpenPopup(data)) {
-          clearPendingTimer();
-          setIsPopupOpen(false);
-          return;
-        }
-
-        if (!hasAutoOpenedRef.current && timerId === undefined) {
-          scheduleAutoOpen(data);
-        }
-      })
-      .catch(() => {
-        // Mantener la configuración SSR inicial si falla la red
-      });
 
     return () => {
       isCancelled = true;

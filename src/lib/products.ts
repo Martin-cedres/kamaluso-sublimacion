@@ -184,20 +184,22 @@ function mergeWithLocal(remoteProducts: Product[], localProducts: Product[] | nu
   return Array.from(productMap.values());
 }
 
-export async function getAllProducts(): Promise<Product[]> {
+export async function getAllProducts(forceFresh = false): Promise<Product[]> {
   const localStored = getLocalStoredProducts();
 
   // 1. En el SERVIDOR (Vercel Serverless / Node.js): Leer de memoria o directo de CDN (0 Advanced Requests)
   if (typeof window === "undefined") {
     try {
       const memoryCache = (globalThis as any).__kamaluso_products_cache__;
-      if (memoryCache && Array.isArray(memoryCache.products) && memoryCache.products.length > 1) {
+      if (!forceFresh && memoryCache && Array.isArray(memoryCache.products) && memoryCache.products.length > 1) {
         return mergeWithLocal(memoryCache.products, localStored);
       }
 
       // Si la memoria está fría (primer arranque de lambda), fetch directo al CDN de Blob (Simple Request 100% GRATIS)
       const targetBlobUrl = memoryCache?.blobUrl || DIRECT_BLOB_PRODUCTS_URL;
-      const res = await fetch(targetBlobUrl, { next: { revalidate: 60, tags: ["products"] } });
+      const res = forceFresh
+        ? await fetch(`${targetBlobUrl}?t=${Date.now()}`, { cache: "no-store" })
+        : await fetch(targetBlobUrl, { next: { revalidate: 86400, tags: ["products"] } });
       if (res.ok) {
         const rawCloudProducts = await res.json();
         if (Array.isArray(rawCloudProducts) && rawCloudProducts.length > 0) {
@@ -236,7 +238,9 @@ export async function getAllProducts(): Promise<Product[]> {
   // 3. En el NAVEGADOR (Cliente): Consultar la API Route /api/products (0 Advanced Requests)
   if (typeof window !== "undefined") {
     try {
-      const res = await fetch(`/api/products`);
+      const res = forceFresh
+        ? await fetch("/api/products?fresh=1", { cache: "no-store" })
+        : await fetch(`/api/products`);
       if (res.ok) {
         const cloudProducts = await res.json();
         if (Array.isArray(cloudProducts)) {

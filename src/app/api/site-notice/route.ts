@@ -30,7 +30,7 @@ export async function GET(request: Request) {
       headers: {
         "Cache-Control": fresh
           ? "no-store"
-          : "public, s-maxage=30, stale-while-revalidate=60",
+          : "public, s-maxage=3600, stale-while-revalidate=86400",
       },
     });
   } catch (error) {

@@ -6,7 +6,7 @@ import { ProductCard } from "@/components/products/ProductCard";
 import { ChevronRight, Layers, Sparkles, CheckCircle2, Truck, ShieldCheck } from "lucide-react";
 
 export const dynamicParams = true;
-export const revalidate = 300;
+export const revalidate = 86400;
 
 const CATEGORY_SEO: Record<
   string,

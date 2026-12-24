@@ -227,7 +227,7 @@ export default function AdminDashboardPage() {
 
   const loadData = async () => {
     setIsLoadingProducts(true);
-    const data = await getAllProducts();
+    const data = await getAllProducts(true);
     setProducts(data);
     setIsLoadingProducts(false);
   };

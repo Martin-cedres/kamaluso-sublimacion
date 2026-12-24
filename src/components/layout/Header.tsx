@@ -233,6 +233,15 @@ function HeaderSearchInput() {
   );
 }
 
+function hasCustomerSessionHint(): boolean {
+  return (
+    typeof document !== "undefined" &&
+    document.cookie
+      .split(";")
+      .some((c) => c.trim().startsWith("kamaluso_customer_hint=1"))
+  );
+}
+
 export function Header() {
   const pathname = usePathname();
   const { totalItems, setIsCartOpen } = useCart();
@@ -244,7 +253,12 @@ export function Header() {
 
   useEffect(() => {
     let active = true;
-    const loadSession = () => {
+    const loadSession = (force = false) => {
+      if (!force && !hasCustomerSessionHint()) {
+        setCustomerSession(null);
+        return;
+      }
+
       fetch("/api/customer/auth/session", { cache: "no-store" })
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {
@@ -258,11 +272,13 @@ export function Header() {
         .catch(() => {});
     };
 
-    loadSession();
-    window.addEventListener("kamaluso-customer-auth-changed", loadSession);
+    const handleAuthChanged = () => loadSession(true);
+
+    loadSession(false);
+    window.addEventListener("kamaluso-customer-auth-changed", handleAuthChanged);
     return () => {
       active = false;
-      window.removeEventListener("kamaluso-customer-auth-changed", loadSession);
+      window.removeEventListener("kamaluso-customer-auth-changed", handleAuthChanged);
     };
   }, []);
 

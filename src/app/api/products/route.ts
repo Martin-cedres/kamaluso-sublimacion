@@ -49,7 +49,7 @@ async function loadServerProducts(forceFresh = false): Promise<Product[]> {
   const cache = globalThis.__kamaluso_products_cache__!;
   const now = Date.now();
 
-  if (!forceFresh && cache.products.length > 1 && now - cache.lastFetched < 60000) {
+  if (!forceFresh && cache.products.length > 1 && now - cache.lastFetched < 3_600_000) {
     return cache.products;
   }
 
@@ -67,7 +67,7 @@ async function loadServerProducts(forceFresh = false): Promise<Product[]> {
               Pragma: "no-cache",
             },
           }
-        : { next: { revalidate: 60, tags: ["products"] } }
+        : { next: { revalidate: 86400, tags: ["products"] } }
     );
     if (res.ok) {
       const cloudProducts = await res.json();
@@ -124,10 +124,13 @@ export async function GET(request: Request) {
       });
     }
 
-    const products = await loadServerProducts(false);
+    const forceFresh = searchParams.get("fresh") === "1";
+    const products = await loadServerProducts(forceFresh);
     return NextResponse.json(products, {
       headers: {
-        "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+        "Cache-Control": forceFresh
+          ? "no-store, no-cache, must-revalidate"
+          : "public, s-maxage=3600, stale-while-revalidate=86400",
       },
     });
   } catch (error) {
@@ -193,6 +196,8 @@ export async function POST(request: Request) {
       revalidateTag("products");
       revalidatePath("/");
       revalidatePath("/admin");
+      revalidatePath("/mayoristas");
+      revalidatePath("/sitemap.xml");
       if (body && body.slug) {
         revalidatePath(`/p/${body.slug}`);
       }
@@ -260,8 +265,13 @@ export async function DELETE(request: Request) {
       revalidateTag("products");
       revalidatePath("/");
       revalidatePath("/admin");
+      revalidatePath("/mayoristas");
+      revalidatePath("/sitemap.xml");
       if (productToDelete?.slug) {
         revalidatePath(`/p/${productToDelete.slug}`);
+      }
+      if (productToDelete?.category) {
+        revalidatePath(`/categoria/${productToDelete.category}`);
       }
     } catch (revalErr) {}
 

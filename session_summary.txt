@@ -2434,3 +2434,47 @@ DESPLIEGUE A PRODUCCIÓN: REGLAS Y COSTOS DE ENVÍO (CORREO, COTMI, DAC)
 - Carrito y catálogo: confirmación inline antes de vaciar en `src/components/cart/CartDrawer.tsx`; búsqueda insensible a tildes en `src/components/products/ProductGrid.tsx` y `src/components/layout/Header.tsx`.
 - Mi Cuenta (`src/components/customer/MiCuentaClient.tsx`): apertura de `InteriorSelectorModal` en "Tus Insumos Habituales" cuando el producto requiere elegir interior.
 - Verificado con `npx tsc --noEmit` y `npm run build` (80/80 rutas OK).
+
+---
+[2026-12-12] Mejoras aplicadas en kamaluso_fullstack (www.papeleriapersonalizada.uy):
+- Checkout (`pages/checkout.tsx`): validación obligatoria inline con scroll/foco para dirección/sucursal, ciudad y departamento en envíos + teléfono (mín. 8 dígitos); placeholder contextual de ciudad para Montevideo; retiro en local fija San José / San José de Mayo sin select opcional; reset automático de medio de pago (`pago_en_local`/`pago_efectivo_local` -> `brou`) al cambiar de modalidad; aviso de cobertura COTMI fuera de Montevideo/Canelones/San José; persistencia de borrador en `localStorage` (`kamaluso_checkout_draft`); header minimalista, barra de progreso reactiva y resumen visual de destino.
+- Layout (`pages/_app.tsx`): ocultados `TopBar`, `Navbar` y `Footer` en `/checkout`.
+- MiniCart (`components/MiniCart.tsx`): corregida `key` duplicada usando `getCartItemId(item)` y contador real `cartCount`.
+- API (`pages/api/orders/crear.ts` y `pages/api/products/listar.ts`): validación defensiva server-side para órdenes web y búsqueda segura acento-insensible con escape de regex.
+- Verificado con `npx tsc --noEmit` en `kamaluso_fullstack` sin errores.
+
+---
+[2026-12-12] Segunda ronda de mejoras en kamaluso_fullstack (www.papeleriapersonalizada.uy):
+- Cobertura COTMI (`pages/checkout.tsx`): restringida únicamente a Montevideo y San José (eliminada mención a Canelones en badge y aviso aclaratorio explícito).
+- Checkout (`pages/checkout.tsx`): prevención de órdenes duplicadas en Mercado Pago reutilizando `orderId` pendiente (`kamaluso_pending_mp_order`) si el pedido no cambió; métodos de pago en grilla compacta 2 columnas con badges "Sin recargo" vs "+10% recargo".
+- CartContext (`context/CartContext.tsx`): carga inmediata desde `localStorage` sin `requestIdleCallback` (elimina race condition y flash de carrito vacío) con `isCartLoaded`; corregida colisión en `getCartItemId` cuando coexisten `selections` + `finish`; recálculo automático de cupón con debounce cuando cambian cantidades/productos.
+- Carrito (`pages/cart.tsx`): estado de carga inicial con `isCartLoaded` y botón "Vaciar carrito" con confirmación inline.
+- Post-compra (`pages/checkout/success.tsx`): tarjeta en pantalla con datos bancarios exactos y botón "Copiar" para BROU, OCA Blue, Mi Dinero, Prex, ABITAB y RED PAGOS; limpieza de `kamaluso_checkout_draft` y `kamaluso_pending_mp_order` al volver de Mercado Pago; mensaje de WhatsApp contextual para enviar comprobante.
+- App y accesibilidad (`pages/_app.tsx`, `components/ProductCard.tsx`): `DynamicToaster` montado inmediatamente fuera de `DeferredUiWidgets`; `semanticLabel` acortado sin keyword stuffing.
+- Verificado con `npx tsc --noEmit` sin errores.
+
+---
+[2026-12-12] Build y commit en kamaluso_fullstack:
+- `npm run build` + `postbuild` (`next-sitemap`) completados con éxito (96/96 páginas estáticas OK).
+- Commit local creado en `main`: `daf96da` (9 archivos modificados).
+- Bloqueos de entorno pendientes de acción del usuario: `git push` falló por `schannel: SEC_E_UNTRUSTED_ROOT` (certificado TLS / fecha del sistema) y Vercel CLI sin credenciales locales (`vercel login`).
+
+---
+[2026-12-12] Configuración Git OpenSSL y push a GitHub:
+- Configurado `git config --global http.sslBackend openssl`.
+- `Kamaluso sublimacion` (`main`): sincronizado (`Everything up-to-date`).
+- `kamaluso_fullstack` (`main`): pusheado a GitHub (`043110a..daf96da`).
+
+---
+[2026-12-12] Deploy a Vercel Producción completado (`kamaluso_fullstack`):
+- Desplegado mediante `VERCEL_DEPLOY_TOKEN` de `.env.local` (script `fast-deploy`).
+- Deployment ID: `dpl_4B1hFanJJpmCZ8rQLx7doSdeebaP` (READY).
+- URL de producción aliased: https://www.papeleriapersonalizada.uy
+
+---
+[2026-12-24] Optimización de Vercel Fluid Active CPU, ISR Writes y Blob Simple Operations (kamaluso):
+- Ejecutado con enjambre de 3 subagentes Helium en paralelo (archivos disjuntos):
+  1. ISR & Blob server-side: `src/lib/site-notice-server.ts` (TTL memoria `3_600_000`, `revalidate: 86400`), `src/lib/products.ts` (parámetro `forceFresh = false`, `revalidate: 86400`), y `export const revalidate = 86400` en `src/app/page.tsx`, `src/app/p/[slug]/page.tsx`, `src/app/categoria/[slug]/page.tsx`, `src/app/mayoristas/page.tsx`, `src/app/emprender-en-papeleria-sublimable/page.tsx` y `src/app/sitemap.ts`.
+  2. APIs y admin: `src/app/api/products/route.ts` (TTL memoria `3_600_000`, `revalidate: 86400`, soporte `?fresh=1`, CDN `s-maxage=3600, stale-while-revalidate=86400`, revalidación extra de `/mayoristas`, `/sitemap.xml` y `/categoria/[slug]` en DELETE), `src/app/api/site-notice/route.ts` (`s-maxage=3600, stale-while-revalidate=86400`), `src/app/api/feed/google-shopping/route.ts` (`s-maxage=14400, stale-while-revalidate=86400`) y `src/app/admin/page.tsx` (`getAllProducts(true)`).
+  3. Cliente y sesiones: cookie hint `kamaluso_customer_hint` en `src/lib/customer-auth-server.ts`, limpieza automática de hint obsoleto en `src/app/api/customer/auth/session/route.ts`, verificación de hint antes de consultar `/api/customer/auth/session` en `src/components/layout/Header.tsx`, y eliminación del `fetch("/api/site-notice")` redundante en `src/components/notice/SiteNoticeExperience.tsx`.
+- Verificación: `npx tsc --noEmit` OK (0 errores) y `npm run build` OK (80/80 rutas estáticas/ISR con `Revalidate: 1d` en `/`, `/categoria/[slug]`, `/p/[slug]`, `/mayoristas`, `/emprender-en-papeleria-sublimable`, `/recursos`, `/robots.txt` y `/sitemap.xml`).

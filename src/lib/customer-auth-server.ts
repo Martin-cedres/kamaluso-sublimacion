@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { NextResponse } from "next/server";
 
 export const CUSTOMER_SESSION_COOKIE = "kamaluso_customer_session";
+export const CUSTOMER_SESSION_HINT_COOKIE = "kamaluso_customer_hint";
 export const CUSTOMER_OTP_COOKIE = "kamaluso_customer_otp";
 
 // Sesión persistente de 180 días (6 meses) con ventana deslizante en cada visita
@@ -117,6 +118,18 @@ export function getCustomerCookieOptions(maxAge = CUSTOMER_SESSION_DURATION_SEC)
   };
 }
 
+export function getCustomerHintCookieOptions(
+  maxAge = CUSTOMER_SESSION_DURATION_SEC
+) {
+  return {
+    httpOnly: false,
+    sameSite: "lax" as const,
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge,
+  };
+}
+
 export function createCustomerSessionToken(user: CustomerSession): string {
   const now = Date.now();
   const payload: CustomerSessionPayload = {
@@ -169,11 +182,21 @@ export function setCustomerSessionCookie(
     token,
     getCustomerCookieOptions(CUSTOMER_SESSION_DURATION_SEC)
   );
+  response.cookies.set(
+    CUSTOMER_SESSION_HINT_COOKIE,
+    "1",
+    getCustomerHintCookieOptions(CUSTOMER_SESSION_DURATION_SEC)
+  );
   return response;
 }
 
 export function clearCustomerSessionCookie(response: NextResponse): NextResponse {
   response.cookies.set(CUSTOMER_SESSION_COOKIE, "", getCustomerCookieOptions(0));
+  response.cookies.set(
+    CUSTOMER_SESSION_HINT_COOKIE,
+    "",
+    getCustomerHintCookieOptions(0)
+  );
   return response;
 }
 
