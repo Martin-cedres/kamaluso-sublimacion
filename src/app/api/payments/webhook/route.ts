@@ -322,8 +322,8 @@ async function processPaymentVerification(params: {
     }
   }
 
-  // Persistir orden actualizada en Vercel Blob + memoria
-  const savedOrder = await upsertServerOrder({
+  // Persistir orden actualizada en servidor
+  await upsertServerOrder({
     id: resolvedOrderId,
     createdAt: existingOrder?.createdAt || paymentData.date_created || new Date().toISOString(),
     customer,
@@ -343,6 +343,7 @@ async function processPaymentVerification(params: {
     emailSentAt,
   });
 
+  // No devolver datos PII del cliente en respuestas públicas del webhook
   return {
     ok: true,
     status: 200,
@@ -350,7 +351,6 @@ async function processPaymentVerification(params: {
     paymentId,
     paymentStatus: status,
     emailSent,
-    order: savedOrder,
   };
 }
 

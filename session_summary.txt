@@ -2478,3 +2478,12 @@ DESPLIEGUE A PRODUCCIÓN: REGLAS Y COSTOS DE ENVÍO (CORREO, COTMI, DAC)
   2. APIs y admin: `src/app/api/products/route.ts` (TTL memoria `3_600_000`, `revalidate: 86400`, soporte `?fresh=1`, CDN `s-maxage=3600, stale-while-revalidate=86400`, revalidación extra de `/mayoristas`, `/sitemap.xml` y `/categoria/[slug]` en DELETE), `src/app/api/site-notice/route.ts` (`s-maxage=3600, stale-while-revalidate=86400`), `src/app/api/feed/google-shopping/route.ts` (`s-maxage=14400, stale-while-revalidate=86400`) y `src/app/admin/page.tsx` (`getAllProducts(true)`).
   3. Cliente y sesiones: cookie hint `kamaluso_customer_hint` en `src/lib/customer-auth-server.ts`, limpieza automática de hint obsoleto en `src/app/api/customer/auth/session/route.ts`, verificación de hint antes de consultar `/api/customer/auth/session` en `src/components/layout/Header.tsx`, y eliminación del `fetch("/api/site-notice")` redundante en `src/components/notice/SiteNoticeExperience.tsx`.
 - Verificación: `npx tsc --noEmit` OK (0 errores) y `npm run build` OK (80/80 rutas estáticas/ISR con `Revalidate: 1d` en `/`, `/categoria/[slug]`, `/p/[slug]`, `/mayoristas`, `/emprender-en-papeleria-sublimable`, `/recursos`, `/robots.txt` y `/sitemap.xml`).
+
+### 2026-12-28 - Blindaje de seguridad en checkout, órdenes, pagos y correo
+- Creado `src/lib/checkout-security.ts` (rate-limit por IP, bloqueo de teléfonos/direcciones placeholder y carga del catálogo server-side).
+- `src/app/api/orders/route.ts`: honeypot (`website`), rate-limit por IP (5/10min), bloqueo de datos placeholder, recálculo server-side de precios/envío/recargo MP contra el catálogo real y sanitización de descuentos/estado en pedidos web.
+- `src/app/api/payments/create-preference/route.ts`: exige `orderId` existente en servidor, rechaza órdenes pagadas y usa exclusivamente ítems y montos guardados en el servidor.
+- `src/app/api/send-email/route.ts`: cerrado open mail relay; exige orden existente, rate-limit por IP, bloquea reenvíos duplicados y órdenes de Mercado Pago sin pago confirmado, y construye el email solo con datos del servidor.
+- `src/app/api/payments/webhook/route.ts`: eliminada exposición de PII del cliente en la respuesta JSON pública.
+- `src/app/checkout/page.tsx` y `src/lib/orders.ts`: agregado campo honeypot invisible (`website`), propagación de errores de validación del servidor y placeholders genéricos.
+- Verificación: `npx tsc --noEmit` exitoso (0 errores).

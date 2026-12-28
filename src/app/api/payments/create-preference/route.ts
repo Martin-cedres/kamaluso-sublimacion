@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { MercadoPagoConfig, Preference } from "mercadopago";
 import { resolveOrderShippingCost } from "@/types";
+import { getLatestServerOrders } from "@/lib/server-orders";
 
 export async function POST(req: Request) {
   try {
@@ -14,27 +15,50 @@ export async function POST(req: Request) {
 
     const client = new MercadoPagoConfig({ accessToken });
     const body = await req.json();
-    const {
-      items,
-      customer,
-      shippingMethod,
-      shippingMethodName,
-      shippingCost,
-      paymentMethod,
-      paymentMethodName,
-      orderId,
-      totalPrice,
-      finalTotal,
-    } = body;
+    const { orderId } = body;
 
-    if (!items || !Array.isArray(items) || items.length === 0) {
+    if (!orderId || typeof orderId !== "string" || !orderId.trim()) {
       return NextResponse.json(
-        { message: "El carrito está vacío" },
+        { message: "Se requiere un ID de pedido válido." },
         { status: 400 }
       );
     }
 
-    // Mapear los ítems del carrito para Mercado Pago
+    // Buscar orden real en servidor (nunca confiar en items/precios enviados por el cliente)
+    const serverOrders = await getLatestServerOrders();
+    const existingOrder = serverOrders.find((o) => o.id === orderId.trim());
+
+    if (!existingOrder) {
+      return NextResponse.json(
+        { message: "Pedido no encontrado en el servidor." },
+        { status: 404 }
+      );
+    }
+
+    if (existingOrder.status === "pago_confirmado") {
+      return NextResponse.json(
+        { message: "Este pedido ya se encuentra pagado." },
+        { status: 400 }
+      );
+    }
+
+    const items = Array.isArray(existingOrder.items) ? existingOrder.items : [];
+    if (items.length === 0) {
+      return NextResponse.json(
+        { message: "El pedido no tiene productos." },
+        { status: 400 }
+      );
+    }
+
+    const customer = existingOrder.customer;
+    const paymentMethod = existingOrder.paymentMethodId || "mercado_pago_online";
+    const paymentMethodName =
+      existingOrder.paymentMethodName || "Tarjeta de Crédito / Débito (Mercado Pago)";
+    const shippingMethod =
+      existingOrder.deliveryType || existingOrder.customer?.deliveryType || "";
+    const shippingMethodName = existingOrder.shippingMethodName || "A coordinar";
+
+    // Mapear los ítems verificados del servidor para Mercado Pago
     const preferenceItems = items.map((item: any) => {
       const optEntries =
         item?.selectedOptions && typeof item.selectedOptions === "object"
@@ -54,24 +78,23 @@ export async function POST(req: Request) {
       };
     });
 
-    // Subtotal
+    // Subtotal calculado desde los ítems del servidor
     const subtotal =
-      typeof totalPrice === "number" && totalPrice > 0
-        ? totalPrice
+      typeof existingOrder.totalPrice === "number" && existingOrder.totalPrice > 0
+        ? existingOrder.totalPrice
         : items.reduce(
-            (sum: number, item: any) => sum + item.product.price * item.quantity,
+            (sum: number, item: any) => sum + Number(item.product.price) * Number(item.quantity),
             0
           );
 
-    // Costo de envío resuelto (ej. $200 UYU si es Correo Uruguayo / COTMI a domicilio)
+    // Costo de envío resuelto desde la orden del servidor
     const resolvedShippingCost = resolveOrderShippingCost({
       shippingCost:
-        typeof shippingCost === "number"
-          ? shippingCost
-          : shippingCost !== undefined && !Number.isNaN(Number(shippingCost))
-          ? Number(shippingCost)
+        typeof existingOrder.shippingCost === "number"
+          ? existingOrder.shippingCost
           : undefined,
-      shippingMethodName: shippingMethodName || shippingMethod,
+      shippingMethodName,
+      deliveryType: existingOrder.deliveryType,
       customer,
     });
 
@@ -103,16 +126,15 @@ export async function POST(req: Request) {
       });
     }
 
-    const computedFinalTotal =
-      typeof finalTotal === "number" && finalTotal > 0
-        ? finalTotal
-        : parseFloat((subtotal + resolvedShippingCost + surcharge).toFixed(2));
+    const computedFinalTotal = parseFloat(
+      (subtotal + resolvedShippingCost + surcharge).toFixed(2)
+    );
 
     const host = req.headers.get("host") || "www.kamaluso.com";
     const isLocalhost = host.includes("localhost") || host.includes("127.0.0.1");
     const protocol = isLocalhost ? "http" : "https";
     const baseUrl = `${protocol}://${host}`;
-    const validOrderId = orderId || `KAM-${Date.now().toString().slice(-6)}`;
+    const validOrderId = existingOrder.id;
     const cleanEmail =
       customer?.email && customer.email.trim()
         ? customer.email.trim()

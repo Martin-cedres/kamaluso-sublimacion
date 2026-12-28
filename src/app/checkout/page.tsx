@@ -74,6 +74,7 @@ export default function CheckoutPage() {
   const [hasRut, setHasRut] = useState(false);
   const [customerRut, setCustomerRut] = useState("");
   const [customerCompany, setCustomerCompany] = useState("");
+  const [website, setWebsite] = useState(""); // Honeypot anti-bot (debe permanecer vacío)
 
   // Modalidad de Entrega: "agencia" | "domicilio" | "local"
   const [deliveryMode, setDeliveryMode] = useState<"agencia" | "domicilio" | "local">("agencia");
@@ -474,11 +475,13 @@ export default function CheckoutPage() {
 
     // 1. Guardar Pedido en servidor (con reintento estricto para evitar pedidos fantasma)
     try {
-      await saveOrder(orderPayload, { strict: true });
+      await saveOrder(orderPayload, { strict: true, website });
     } catch (err) {
       console.error("Error crítico al guardar orden:", err);
+      const serverMsg = err instanceof Error && err.message ? err.message : "";
       setErrorMessage(
-        "No pudimos registrar tu pedido por un problema de conexión. Tu carrito sigue intacto; por favor intentá confirmar nuevamente en unos segundos."
+        serverMsg ||
+          "No pudimos registrar tu pedido por un problema de conexión. Tu carrito sigue intacto; por favor intentá confirmar nuevamente en unos segundos."
       );
       setIsSubmitting(false);
       return;
@@ -857,7 +860,7 @@ export default function CheckoutPage() {
                       id="field-phone"
                       type="tel"
                       required
-                      placeholder="Ej. 099 123 456"
+                      placeholder="Tu número de WhatsApp (ej. 09X XXX XXX)"
                       value={customerPhone}
                       onChange={(e) => {
                         setCustomerPhone(e.target.value);
@@ -876,6 +879,23 @@ export default function CheckoutPage() {
                       </p>
                     )}
                   </div>
+                </div>
+
+                {/* Campo honeypot invisible para bloquear bots automatizados */}
+                <div
+                  aria-hidden="true"
+                  className="absolute -left-[9999px] top-auto w-px h-px overflow-hidden opacity-0 pointer-events-none"
+                >
+                  <label htmlFor="field-website">Sitio web</label>
+                  <input
+                    id="field-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                  />
                 </div>
 
                 {/* Checkbox RUT Opcional */}
@@ -1190,7 +1210,7 @@ export default function CheckoutPage() {
                         <input
                           id="field-homeAddress"
                           type="text"
-                          placeholder="Ej. Av. 18 de Julio 1234 Apto 201"
+                          placeholder="Ingresá tu calle, número de puerta y apto"
                           value={homeAddress}
                           onChange={(e) => {
                             setHomeAddress(e.target.value);

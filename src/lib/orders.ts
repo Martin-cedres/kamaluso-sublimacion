@@ -142,7 +142,7 @@ export async function getAllOrders(): Promise<Order[]> {
 
 export async function saveOrder(
   orderData: Partial<Order>,
-  options?: { skipCustomerSync?: boolean; customerId?: string; strict?: boolean }
+  options?: { skipCustomerSync?: boolean; customerId?: string; strict?: boolean; website?: string }
 ): Promise<Order> {
   const id = orderData.id || `KAM-${Date.now().toString().slice(-6)}`;
   removeDeletedOrderId(id);
@@ -225,6 +225,7 @@ export async function saveOrder(
         body: JSON.stringify({
           ...fullOrder,
           skipCustomerSync: options?.skipCustomerSync,
+          ...(options?.website !== undefined ? { website: options.website } : {}),
         }),
       });
       if (res.ok) {
@@ -237,6 +238,9 @@ export async function saveOrder(
       }
       const errBody = await res.json().catch(() => ({}));
       lastError = new Error(errBody?.error || `Error del servidor (${res.status})`);
+      if (res.status >= 400 && res.status < 500) {
+        break;
+      }
     } catch (e) {
       lastError = e;
       console.error("Error al guardar pedido en API cloud", e);
