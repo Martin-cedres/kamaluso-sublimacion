@@ -2487,3 +2487,14 @@ DESPLIEGUE A PRODUCCIÓN: REGLAS Y COSTOS DE ENVÍO (CORREO, COTMI, DAC)
 - `src/app/api/payments/webhook/route.ts`: eliminada exposición de PII del cliente en la respuesta JSON pública.
 - `src/app/checkout/page.tsx` y `src/lib/orders.ts`: agregado campo honeypot invisible (`website`), propagación de errores de validación del servidor y placeholders genéricos.
 - Verificación: `npx tsc --noEmit` exitoso (0 errores).
+
+---
+### [2026-12-28] Optimización Integral SEO Técnico + GEO (`posicionamiento-ia-geo`)
+- **Meta tags globales (`src/app/layout.tsx`)**: agregadas directivas `robots` y `googleBot` con `index: true, follow: true, max-image-preview: large, max-snippet: -1, max-video-preview: -1` y soporte condicional para `msvalidate.01` vía `NEXT_PUBLIC_BING_SITE_VERIFICATION`.
+- **Crawlers de IA (`src/app/robots.ts`)**: completada la lista 15/15 (`Googlebot`, `Googlebot-Image`, `Google-Extended`, `OAI-SearchBot`, `GPTBot`, `ChatGPT-User`, `PerplexityBot`, `Perplexity-User`, `ClaudeBot`, `Claude-SearchBot`, `Claude-User`, `bingbot`, `DuckAssistBot`, `Applebot-Extended`, `Meta-ExternalAgent`).
+- **Headers Markdown (`next.config.js`)**: `/llms.txt`, `/llms-full.txt` y `/auth.md` configurados con `Content-Type: text/markdown; charset=utf-8`, `Vary: Accept`, `Access-Control-Allow-Origin: *` y `X-Robots-Tag: noindex, follow`.
+- **Negociación `Accept: text/markdown` (`src/middleware.ts`)**: ampliado el `matcher` y las respuestas Markdown alineadas con `public/llms.txt` y `src/lib/schema.ts` para `/mayoristas`, `/emprender-en-papeleria-sublimable`, `/faq`, `/recursos`, `/devoluciones`, `/sobre-nosotros` y `/contacto`.
+- **Tablas HTML SSR citables (`src/components/home/HomeSeoSection.tsx`)**: agregadas 2 tablas HTML reales (comparativa *Kamaluso vs. Mayoristas Generalistas / Importadores* con enlace a `/p/pack-2-tapas`, y *Ficha Técnica de Sublimación*).
+- **IndexNow**: creada clave `public/470a09e23649eadd4f26c7c5447c2673.txt`, helper `src/lib/indexnow.ts`, CLI `scripts/ping-indexnow.js` y endpoint protegido `POST /api/admin/indexnow` (autenticación por sesión admin o header `x-revalidation-secret`).
+- **Sitemap (`src/app/sitemap.ts`)**: actualizado `SITE_LAST_MODIFIED` a `2026-12-28T00:00:00.000Z`.
+- **Verificación local**: `npx tsc --noEmit` OK, `npm run build` OK (81/81 páginas estáticas). Auditoría `auditar-seo-geo.js http://localhost:3099` → 13/14 checks en `[OK]` (solo pendiente `msvalidate.01` al configurar `NEXT_PUBLIC_BING_SITE_VERIFICATION` en producción). Verificados HTTP 200 en archivo IndexNow y en las 7 rutas nuevas con `Accept: text/markdown`, y HTTP 401 en `POST /api/admin/indexnow` sin auth.

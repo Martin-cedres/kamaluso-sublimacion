@@ -6,7 +6,7 @@ export const revalidate = 86400;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://www.kamaluso.com";
-  const SITE_LAST_MODIFIED = new Date("2026-11-20T00:00:00.000Z");
+  const SITE_LAST_MODIFIED = new Date("2026-12-28T00:00:00.000Z");
   const products = await getAllProducts();
 
   const redirectedPaths = new Set(

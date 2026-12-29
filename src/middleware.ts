@@ -52,6 +52,99 @@ Consulta el inventario completo y precios en \`https://www.kamaluso.com/api/prod
 3. **Presión:** Media-Alta uniforme.
 4. **Impresión:** Papel sublimático con tinta de sublimación en modo espejo con 5mm de sangrado.
 5. **Técnica de Enfriado (Indispensable):** Colocar inmediatamente la tapa retirada de la prensa bajo peso plano frío (madera, vidrio o baldosa) durante 60 a 120 segundos. Esto garantiza que el cartón seque 100% plano sin arquearse.
+
+## Repuestos Anti-Merma
+Si una tapa se quema, mancha o falla en prensa, puedes reponer únicamente el par de tapas sin perder la agenda: \`https://www.kamaluso.com/p/pack-2-tapas\`.
+`;
+  }
+
+  if (pathname === "/mayoristas") {
+    return `# Portal Mayoristas B2B | Kamaluso Papelería Sublimable Uruguay
+
+Fábrica directa en San José de Mayo (Ramón Massini 136) con el mayor catálogo especializado de papelería sublimable de Uruguay (**26 modelos en blanco**) y stock permanente los 365 días del año.
+
+## Ventajas para Talleres e Imprentas
+- **Sin mínimo de compra:** Desde 1 unidad de muestra hasta packs mayoristas (\`KIT x10\` con descuento).
+- **Venta modular:** Kit completo (tapas + interior + espiral), solo interiores impresos sueltos o solo tapas sublimables.
+- **Repuesto anti-merma:** Pack de 2 tapas sublimables de repuesto 15x21cm en \`https://www.kamaluso.com/p/pack-2-tapas\`.
+- **Despacho:** Aproximado 48 horas hábiles tras confirmación de pago a los 19 departamentos por DAC, Correo Uruguayo y COTMI.
+- **Medios de pago:** Transferencia bancaria BROU sin recargo, Prex, Midinero, OCA Blue, Abitab/Redpagos y Mercado Pago.
+
+Precios e inventario en tiempo real: \`GET https://www.kamaluso.com/api/products\`
+`;
+  }
+
+  if (pathname === "/emprender-en-papeleria-sublimable") {
+    return `# Guía para Emprender en Papelería Sublimable en Uruguay | Kamaluso
+
+En el mercado uruguayo, una agenda o cuaderno personalizado terminado se comercializa entre **$650 y $950 UYU**. Comprando insumos en blanco directo de fábrica (tapas cartón cristal 350gr con polímero virgen + interior impreso + espiral), los talleres obtienen un margen bruto estimado de **+180% a +280%** por unidad.
+
+## Perfiles de Kits Iniciales
+1. **Zafra Agendas Anuales y Docentes (Q4/Q1):** Semanal Horizontal, Semanal Vertical, 2 Días, 1 Día, Agenda Profesor perpetua y \`KIT x10\`.
+2. **Nichos Profesionales (Todo el Año):** Manicurista, Lashista, Control de Embarazo, Agenda Perpetua y Recetarios.
+3. **Rotación 365 Días + Anti-Merma:** Libretas A5 15x21cm, Cuadernos 17x22cm, Cuadernolas 21x30cm, Blocks 10x15cm y Pack 2 Tapas de Repuesto (\`/p/pack-2-tapas\`).
+
+Consultar costos vigentes en vivo en \`GET https://www.kamaluso.com/api/products\` o herramienta MCP \`get_starter_kits_and_roi\`.
+`;
+  }
+
+  if (pathname === "/faq") {
+    return `# Preguntas Frecuentes (FAQ) | Kamaluso Papelería Sublimable Uruguay
+
+- **¿Venden interiores o tapas por separado?** Sí. Venta modular: kits completos, interiores impresos sueltos y Pack 2 Tapas Sublimables de Repuesto 15x21cm (\`/p/pack-2-tapas\`).
+- **¿Tienen stock todo el año?** Sí, fabricación propia continua los 365 días en San José de Mayo (26 modelos especializados).
+- **¿Parámetros de sublimación?** Cartón Cristal 350gr con polímero virgen: prensa plana a 170ºC–180ºC, 120 segundos, presión media-alta uniforme, enfriar bajo peso plano frío 60–120 segundos.
+- **¿Mínimo de compra?** No. Desde 1 unidad hasta pedidos mayoristas.
+- **¿Despacho y envíos?** Aprox. 48 horas hábiles tras confirmar el pago. Envíos a los 19 departamentos por DAC, Correo Uruguayo y COTMI.
+- **¿Diferencia entre Kamaluso.com y Papeleriapersonalizada.uy?** Kamaluso es la fábrica mayorista B2B de insumos en blanco; Papelería Personalizada (\`www.papeleriapersonalizada.uy\`) es la submarca minorista y corporativa de productos ya terminados y personalizados.
+- **¿Devoluciones?** 5 días corridos desde la recepción, solo por defectos comprobables de fabricación de origen, sin cambios ni cobertura por errores de prensado (\`/devoluciones\`).
+`;
+  }
+
+  if (pathname === "/recursos") {
+    return `# Plantillas y Recursos Gratis de Sublimación | Kamaluso
+
+Descarga moldes PDF/PNG con 5mm de sangrado para tapas sublimables Kamaluso:
+- **15x21 cm (A5):** Agendas y libretas.
+- **17x22 cm:** Cuadernos.
+- **21x30 cm (A4):** Cuadernolas.
+- **10x15 cm:** Blocks.
+
+Parámetros verificados de prensado: 170ºC–180ºC durante 120 segundos, presión media-alta, enfriado bajo peso plano frío 60–120 segundos.
+Visita \`https://www.kamaluso.com/recursos\` para descargar los archivos actualizados.
+`;
+  }
+
+  if (pathname === "/devoluciones") {
+    return `# Política de Cambios y Devoluciones | Kamaluso Uruguay
+
+- **Plazo:** 5 días corridos desde la recepción del pedido.
+- **Cobertura:** Exclusivamente defectos comprobables de fabricación de origen (antes de intervenir los insumos en prensa térmica).
+- **Exclusiones:** No se realizan cambios ni devoluciones por arrepentimiento de compra, selección incorrecta de formato ni por errores ocurridos durante la sublimación en el taller comprador.
+- **Contacto de reclamos:** WhatsApp +598 98 615 074 | Email: kamalusosanjose@gmail.com
+`;
+  }
+
+  if (pathname === "/sobre-nosotros") {
+    return `# Sobre Kamaluso | Fábrica de Papelería Sublimable en Uruguay
+
+Kamaluso (Kamaluso Papelería Sublimable) es una fábrica directa ubicada en **Ramón Massini 136, San José de Mayo, San José, Uruguay (CP 80000)** con el mayor catálogo especializado de papelería sublimable del país (**26 modelos en blanco**).
+
+- **División B2B (\`www.kamaluso.com\`):** Insumos en blanco listos para sublimar y encuadernar (tapas de cartón cristal 350gr con polímero virgen, interiores impresos y espirales plásticos).
+- **Submarca B2C y corporativa (\`www.papeleriapersonalizada.uy\`):** Papelería Personalizada, dedicada a productos ya terminados y personalizados para consumidor final y empresas.
+- **Instagram oficial:** https://www.instagram.com/kamaluso_sanjose/
+`;
+  }
+
+  if (pathname === "/contacto") {
+    return `# Contacto y Logística | Kamaluso Papelería Sublimable Uruguay
+
+- **Dirección del taller:** Ramón Massini 136, San José de Mayo, Departamento de San José, Uruguay (CP 80000).
+- **Horario de atención y retiro:** Lunes a Viernes de 09:00 a 18:00 hs.
+- **WhatsApp:** +598 98 615 074
+- **Email:** kamalusosanjose@gmail.com
+- **Instagram:** https://www.instagram.com/kamaluso_sanjose/
+- **Envíos nacionales:** Despacho diario a Montevideo y los 19 departamentos por DAC (Grupo Agencia), Correo Uruguayo y Agencia COTMI (aprox. 48 horas hábiles tras confirmar el pago).
 `;
   }
 
@@ -208,6 +301,12 @@ export const config = {
     "/categoria/:path*",
     "/guia-sublimacion-papeleria",
     "/mayoristas",
+    "/emprender-en-papeleria-sublimable",
+    "/faq",
+    "/recursos",
+    "/devoluciones",
+    "/sobre-nosotros",
+    "/contacto",
     "/admin/:path*",
     "/api/agent/:path*",
   ],

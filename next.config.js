@@ -69,15 +69,30 @@ const nextConfig = {
       },
       {
         source: "/llms.txt",
-        headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }],
+        headers: [
+          { key: "Content-Type", value: "text/markdown; charset=utf-8" },
+          { key: "Vary", value: "Accept" },
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "X-Robots-Tag", value: "noindex, follow" },
+        ],
       },
       {
         source: "/llms-full.txt",
-        headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }],
+        headers: [
+          { key: "Content-Type", value: "text/markdown; charset=utf-8" },
+          { key: "Vary", value: "Accept" },
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "X-Robots-Tag", value: "noindex, follow" },
+        ],
       },
       {
         source: "/auth.md",
-        headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }],
+        headers: [
+          { key: "Content-Type", value: "text/markdown; charset=utf-8" },
+          { key: "Vary", value: "Accept" },
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "X-Robots-Tag", value: "noindex, follow" },
+        ],
       },
       {
         source: "/openapi.json",

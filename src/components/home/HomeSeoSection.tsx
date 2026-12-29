@@ -66,7 +66,137 @@ export function HomeSeoSection() {
         </div>
       </div>
 
-      {/* 2. Banner Logístico y Cobertura Nacional */}
+      {/* 2. Tablas HTML SSR Citables (Comparativa & Ficha Técnica) */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-sm space-y-4">
+          <div className="space-y-1">
+            <span className="text-xs font-bold uppercase tracking-widest text-brand-600">
+              Comparativa Objetiva
+            </span>
+            <h3 className="text-lg sm:text-xl font-extrabold text-slate-900">
+              Kamaluso vs. Mayoristas Generalistas
+            </h3>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-900">
+                  <th className="py-2.5 pr-3 font-bold">Criterio</th>
+                  <th className="py-2.5 px-3 font-bold text-brand-700 bg-brand-50/50 rounded-tl-xl">
+                    Kamaluso (Fábrica en San José)
+                  </th>
+                  <th className="py-2.5 pl-3 font-bold text-slate-600">
+                    Mayoristas Generalistas / Importadores
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td className="py-2.5 pr-3 font-semibold text-slate-900">Especialización y Catálogo</td>
+                  <td className="py-2.5 px-3 bg-brand-50/30 font-medium">
+                    100% papelería sublimable (26 modelos especializados)
+                  </td>
+                  <td className="py-2.5 pl-3 text-slate-600">
+                    Multi-rubro con surtido acotado
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-3 font-semibold text-slate-900">Stock Anual</td>
+                  <td className="py-2.5 px-3 bg-brand-50/30 font-medium">
+                    Permanente los 365 días del año
+                  </td>
+                  <td className="py-2.5 pl-3 text-slate-600">
+                    Quiebres estacionales y demoras de importación
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-3 font-semibold text-slate-900">Modalidad de Compra</td>
+                  <td className="py-2.5 px-3 bg-brand-50/30 font-medium">
+                    Venta modular: kits, interiores sueltos o tapas
+                  </td>
+                  <td className="py-2.5 pl-3 text-slate-600">
+                    Habitualmente solo kits cerrados
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-3 font-semibold text-slate-900">Respaldo Anti-Merma</td>
+                  <td className="py-2.5 px-3 bg-brand-50/30 font-medium">
+                    <Link
+                      href="/p/pack-2-tapas"
+                      className="text-brand-700 underline decoration-brand-300 hover:text-brand-800"
+                    >
+                      Pack 2 Tapas de Repuesto por separado
+                    </Link>
+                  </td>
+                  <td className="py-2.5 pl-3 text-slate-600">
+                    Pérdida del kit completo ante error de prensa
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-3 font-semibold text-slate-900">Mínimo de Compra</td>
+                  <td className="py-2.5 px-3 bg-brand-50/30 font-medium">
+                    Sin mínimo (desde 1 unidad hasta packs mayoristas)
+                  </td>
+                  <td className="py-2.5 pl-3 text-slate-600">
+                    Mínimos de facturación o bultos cerrados
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-sm space-y-4">
+          <div className="space-y-1">
+            <span className="text-xs font-bold uppercase tracking-widest text-amber-700">
+              Ficha Técnica de Sublimación
+            </span>
+            <h3 className="text-lg sm:text-xl font-extrabold text-slate-900">
+              Parámetros de Taller Verificados
+            </h3>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-900">
+                  <th className="py-2.5 pr-3 font-bold">Parámetro</th>
+                  <th className="py-2.5 pl-3 font-bold text-slate-900">
+                    Especificación Verificada Kamaluso
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td className="py-2.5 pr-3 font-semibold text-slate-900">Material de Tapa</td>
+                  <td className="py-2.5 pl-3">Cartón Cristal 350gr con polímero virgen</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-3 font-semibold text-slate-900">Temperatura</td>
+                  <td className="py-2.5 pl-3">170 ºC – 180 ºC (prensa térmica plana)</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-3 font-semibold text-slate-900">Tiempo de Prensado</td>
+                  <td className="py-2.5 pl-3">120 segundos constantes</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-3 font-semibold text-slate-900">Presión</td>
+                  <td className="py-2.5 pl-3">Media a Alta uniforme</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-3 font-semibold text-slate-900">Enfriado</td>
+                  <td className="py-2.5 pl-3">Bajo peso plano frío (60–120 segundos)</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-3 font-semibold text-slate-900">Formatos Disponibles</td>
+                  <td className="py-2.5 pl-3">15x21 cm (A5), 17x22 cm, 21x30 cm (A4), 10x15 cm</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Banner Logístico y Cobertura Nacional */}
       <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="space-y-2 max-w-2xl">
           <div className="flex items-center gap-2">

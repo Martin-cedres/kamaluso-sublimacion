@@ -13,14 +13,20 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: [
           "Googlebot",
-          "Bingbot",
+          "Googlebot-Image",
           "Google-Extended",
           "OAI-SearchBot",
           "GPTBot",
           "ChatGPT-User",
           "PerplexityBot",
+          "Perplexity-User",
           "ClaudeBot",
+          "Claude-SearchBot",
+          "Claude-User",
+          "bingbot",
+          "DuckAssistBot",
           "Applebot-Extended",
+          "Meta-ExternalAgent",
         ],
         allow: [
           "/",
