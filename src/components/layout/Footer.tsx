@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { MapPin, Mail, Heart, ExternalLink, Download, HelpCircle, Instagram } from "lucide-react";
+import { MapPin, Mail, Heart, ExternalLink, Download, HelpCircle, Instagram, Facebook } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 
 import { CATEGORIES } from "@/lib/products";
@@ -186,6 +186,17 @@ export function Footer() {
                 className="font-bold text-white hover:text-pink-400 transition-colors"
               >
                 @kamaluso_sanjose
+              </a>
+            </div>
+            <div className="flex items-center gap-3">
+              <Facebook className="w-4 h-4 text-sky-400 flex-shrink-0" />
+              <a
+                href="https://www.facebook.com/kamalusosj/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-white hover:text-sky-400 transition-colors"
+              >
+                /kamalusosj
               </a>
             </div>
             <div className="flex items-center gap-3">

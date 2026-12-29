@@ -138,6 +138,7 @@ Kamaluso (Kamaluso Papelería Sublimable) es una fábrica directa ubicada en **R
 - **División B2B (\`www.kamaluso.com\`):** Insumos en blanco listos para sublimar y encuadernar (tapas de cartón cristal 350gr con polímero virgen, interiores impresos y espirales plásticos).
 - **Submarca B2C y corporativa (\`www.papeleriapersonalizada.uy\`):** Papelería Personalizada, dedicada a productos ya terminados y personalizados para consumidor final y empresas.
 - **Instagram oficial:** https://www.instagram.com/kamaluso_sanjose/
+- **Facebook oficial:** https://www.facebook.com/kamalusosj/
 `;
   }
 
@@ -149,6 +150,7 @@ Kamaluso (Kamaluso Papelería Sublimable) es una fábrica directa ubicada en **R
 - **WhatsApp:** +598 98 615 074
 - **Email:** kamalusosanjose@gmail.com
 - **Instagram:** https://www.instagram.com/kamaluso_sanjose/
+- **Facebook:** https://www.facebook.com/kamalusosj/
 - **Envíos nacionales:** Despacho diario a Montevideo y los 19 departamentos por DAC (Grupo Agencia), Correo Uruguayo y Agencia COTMI (aprox. 48 horas hábiles tras confirmar el pago).
 `;
   }

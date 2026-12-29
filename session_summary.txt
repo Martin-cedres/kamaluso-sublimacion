@@ -2498,3 +2498,27 @@ DESPLIEGUE A PRODUCCIÓN: REGLAS Y COSTOS DE ENVÍO (CORREO, COTMI, DAC)
 - **IndexNow**: creada clave `public/470a09e23649eadd4f26c7c5447c2673.txt`, helper `src/lib/indexnow.ts`, CLI `scripts/ping-indexnow.js` y endpoint protegido `POST /api/admin/indexnow` (autenticación por sesión admin o header `x-revalidation-secret`).
 - **Sitemap (`src/app/sitemap.ts`)**: actualizado `SITE_LAST_MODIFIED` a `2026-12-28T00:00:00.000Z`.
 - **Verificación local**: `npx tsc --noEmit` OK, `npm run build` OK (81/81 páginas estáticas). Auditoría `auditar-seo-geo.js http://localhost:3099` → 13/14 checks en `[OK]` (solo pendiente `msvalidate.01` al configurar `NEXT_PUBLIC_BING_SITE_VERIFICATION` en producción). Verificados HTTP 200 en archivo IndexNow y en las 7 rutas nuevas con `Accept: text/markdown`, y HTTP 401 en `POST /api/admin/indexnow` sin auth.
+- **Deploy producción + Bing + IndexNow [2026-12-28]**:
+  - Commits enviados a `origin main`: `6ced251` (`feat(seo-geo): robots IA, headers markdown, tablas SSR, IndexNow y soporte Bing`) y `c0abdca` (`chore(seo): agregar verificacion msvalidate.01 de Bing Webmaster Tools`, valor `9C92EBBAC890D579B4C5A28A98EBF11A`).
+  - `IndexNow`: clave en producción `https://www.kamaluso.com/470a09e23649eadd4f26c7c5447c2673.txt` (`HTTP 200`); `node scripts/ping-indexnow.js` → **`HTTP 200` | 43 URLs enviadas**.
+  - Auditoría final `auditar-seo-geo.js https://www.kamaluso.com` → **14/14 `[OK]`** (sin brechas técnicas).
+  - **Bing Webmaster Tools**: `https://www.kamaluso.com/` verificada (`Imported from GSC`); sitemap `https://www.kamaluso.com/sitemap.xml` en estado **`Success`** (43 URLs descubiertas, 0 errores, 0 advertencias).
+  - **Bing Places**: ficha `Kamaluso` (`Ramón Massini 136`, `https://www.kamaluso.com/`) verificada y sincronizada con Google Business Profile (`Publicación pendiente`, ETA 7–12 días; sin ediciones manuales).
+  - *Nota de consistencia:* en Bing/Google figura horario `Lun–Vie 10:00–18:00`, mientras que en el sitio (`schema.ts`, `llms.txt`, `middleware.ts`) figura `09:00–18:00`.
+- **Alineación de horario [2026-12-28]**:
+  - Actualizado en **Google Business Profile** (`Kamaluso`, Ramón Massini 136) de `10:00–18:00` a **`Lun–Vie 09:00–18:00`** (Sáb–Dom cerrada, sin horarios especiales; edición en revisión estándar de Google de hasta ~10 min).
+  - Pulsado únicamente **Sincronizar** en **Bing Lugares para Empresas** (sin editar campos manualmente): reflejó **`Lun - Vie · 9 A. M. - 6 P. M.`** (`Sincronizado con Google · Ahora mismo`, publicación pendiente ETA 7–12 días).
+  - Consistencia completa entre Google Business Profile, Bing Places y el sitio web (`schema.ts`, `llms.txt`, `middleware.ts`).
+- **4 Guías Comparativas GEO + Auto IndexNow [2026-12-28]**:
+  - Commit `56f6e3c` desplegado en `origin main` (86/86 páginas estáticas compiladas sin errores).
+  - Creado [src/lib/guides.ts](file:///c:/Users/LENOVO/Desktop/Kamaluso%20sublimacion/src/lib/guides.ts), [src/app/guias/page.tsx](file:///c:/Users/LENOVO/Desktop/Kamaluso%20sublimacion/src/app/guias/page.tsx) y [src/app/guias/[slug]/page.tsx](file:///c:/Users/LENOVO/Desktop/Kamaluso%20sublimacion/src/app/guias/%5Bslug%5D/page.tsx) con apertura Answer-First, 2 tablas HTML reales por guía, checklist, `Article`/`FAQPage`/`BreadcrumbList` JSON-LD y generación Markdown pura para Edge Runtime.
+  - Publicadas 4 guías:
+    - `/guias/donde-comprar-papeleria-sublimable-uruguay`
+    - `/guias/interiores-agendas-por-separado-uruguay`
+    - `/guias/tapas-sublimables-350gr-vs-carton-comun`
+    - `/guias/cuanto-se-gana-vendiendo-agendas-sublimadas-uruguay`
+  - Integrado `/guias` en `sitemap.ts` (48 URLs totales), `middleware.ts` (`Accept: text/markdown`), `Footer.tsx`, `public/llms.txt` y `public/llms-full.txt`.
+  - Automatizado `notifyIndexNow` (no bloqueante) en `POST` y `DELETE` de `src/app/api/products/route.ts` en producción.
+  - Verificación en producción: `/guias` y las 4 guías responden `HTTP 200` en HTML (`table=True`, `schema=True`) y en `Accept: text/markdown` (`text/markdown; charset=utf-8`). `node scripts/ping-indexnow.js` → **`HTTP 200` | 48 URLs enviadas**. `auditar-seo-geo.js` → **14/14 `[OK]`**.
+- **Redes oficiales en `sameAs` y canales [2026-12-28]**:
+  - Agregado `https://www.facebook.com/kamalusosj/` (y mantenida limpia `https://www.instagram.com/kamaluso_sanjose/` sin parámetros de tracking `?hvrq=...`) en `src/lib/schema.ts`, `src/components/layout/Footer.tsx`, `public/llms.txt`, `public/llms-full.txt` y `src/middleware.ts` (`/sobre-nosotros`, `/contacto`).

@@ -142,7 +142,8 @@ export const KAMALUSO_ORGANIZATION_SCHEMA = {
   },
   "priceRange": "$$",
   "sameAs": [
-    "https://www.instagram.com/kamaluso_sanjose/"
+    "https://www.instagram.com/kamaluso_sanjose/",
+    "https://www.facebook.com/kamalusosj/"
   ],
   "openingHoursSpecification": [
     {
