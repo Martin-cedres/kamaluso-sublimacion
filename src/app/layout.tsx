@@ -113,13 +113,11 @@ export const metadata: Metadata = {
   },
   verification: {
     google: "bw88G4qbNAAwlXaP6oSzW37oRBZHDQxuJ6tAkWs5XFA",
-    ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
-      ? {
-          other: {
-            "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION,
-          },
-        }
-      : {}),
+    other: {
+      "msvalidate.01":
+        process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ||
+        "9C92EBBAC890D579B4C5A28A98EBF11A",
+    },
   },
 };
 
