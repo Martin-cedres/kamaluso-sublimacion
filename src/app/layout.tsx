@@ -7,7 +7,10 @@ import { Footer } from "@/components/layout/Footer";
 import { HideOnCheckout } from "@/components/layout/HideOnCheckout";
 import { CartProvider } from "@/components/cart/CartContext";
 import { SiteNoticeExperience } from "@/components/notice/SiteNoticeExperience";
+import { ShippingConfigProvider } from "@/components/shipping/ShippingConfigContext";
+import { ShippingPromoBar } from "@/components/shipping/ShippingPromoBar";
 import { getServerSiteNotice } from "@/lib/site-notice-server";
+import { getServerShippingConfig } from "@/lib/shipping-config-server";
 import { KAMALUSO_ORGANIZATION_SCHEMA } from "@/lib/schema";
 
 const CartDrawer = dynamic(() => import("@/components/cart/CartDrawer").then((mod) => mod.CartDrawer));
@@ -126,7 +129,10 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const initialNotice = await getServerSiteNotice();
+  const [initialNotice, initialShippingConfig] = await Promise.all([
+    getServerSiteNotice(),
+    getServerShippingConfig(),
+  ]);
 
   return (
     <html lang="es" className={`${raleway.variable} ${openSans.variable}`}>
@@ -154,15 +160,18 @@ export default async function RootLayout({
       <body className="font-sans antialiased bg-slate-50 text-slate-800 flex flex-col min-h-screen">
         <WebMcpProvider />
         <CartProvider>
-          <SiteNoticeExperience initialNotice={initialNotice} />
-          <Header />
-          <main id="main-content" className="flex-grow">{children}</main>
-          <HideOnCheckout>
-            <Footer />
-          </HideOnCheckout>
-          <CartDrawer />
-          <MobileCartBar />
-          <WhatsAppFloating />
+          <ShippingConfigProvider initialConfig={initialShippingConfig}>
+            <SiteNoticeExperience initialNotice={initialNotice} />
+            <ShippingPromoBar />
+            <Header />
+            <main id="main-content" className="flex-grow">{children}</main>
+            <HideOnCheckout>
+              <Footer />
+            </HideOnCheckout>
+            <CartDrawer />
+            <MobileCartBar />
+            <WhatsAppFloating />
+          </ShippingConfigProvider>
         </CartProvider>
       </body>
     </html>

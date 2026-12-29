@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Product, Order, OrderStatus, Customer } from "@/types";
+import { Product, Order, OrderStatus, Customer, ShippingConfig } from "@/types";
+import { DEFAULT_SHIPPING_CONFIG } from "@/lib/shipping-config";
 import { getAllProducts, deleteProduct, saveProduct, saveProductsOrder, CATEGORIES } from "@/lib/products";
 import { ResourceItem, getAllResources, deleteResource } from "@/lib/resources";
 import { getAllOrders, updateOrderStatus, deleteOrder } from "@/lib/orders";
@@ -20,6 +21,8 @@ import ManualOrderModal from "@/components/admin/ManualOrderModal";
 import CustomerModal from "@/components/admin/CustomerModal";
 import CustomerHistoryModal from "@/components/admin/CustomerHistoryModal";
 import SiteNoticePanel from "@/components/admin/SiteNoticePanel";
+import ShippingConfigPanel from "@/components/admin/ShippingConfigPanel";
+import NewsletterPanel from "@/components/admin/NewsletterPanel";
 import {
   Plus,
   Search,
@@ -74,9 +77,10 @@ export default function AdminDashboardPage() {
   const router = useRouter();
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
   
-  // Tab Activa: "products" | "resources" | "orders" | "customers" | "notice"
-  const [activeTab, setActiveTab] = useState<"products" | "resources" | "orders" | "customers" | "notice">("products");
+  // Tab Activa: "products" | "resources" | "orders" | "customers" | "notice" | "shipping" | "newsletter"
+  const [activeTab, setActiveTab] = useState<"products" | "resources" | "orders" | "customers" | "notice" | "shipping" | "newsletter">("products");
   const [noticeEnabled, setNoticeEnabled] = useState<boolean | null>(null);
+  const [adminShippingConfig, setAdminShippingConfig] = useState<ShippingConfig>(DEFAULT_SHIPPING_CONFIG);
 
   // State Etiquetas de Envío & Resumen de Pedido A4
   const [isLabelModalOpen, setIsLabelModalOpen] = useState(false);
@@ -664,6 +668,30 @@ export default function AdminDashboardPage() {
             >
               {noticeEnabled === null ? "..." : noticeEnabled ? "ON" : "OFF"}
             </span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab("shipping")}
+            className={`px-4 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl transition-all flex items-center gap-2.5 shadow-sm active:scale-95 ${
+              activeTab === "shipping"
+                ? "bg-teal-600 text-white shadow-lg shadow-teal-600/30 border-2 border-teal-400 scale-[1.02]"
+                : "bg-slate-800 text-white border-2 border-slate-700 hover:border-teal-500/80 hover:bg-slate-750"
+            }`}
+          >
+            <Truck className={`w-4 h-4 ${activeTab === "shipping" ? "text-white" : "text-teal-400"}`} />
+            <span>Envíos</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab("newsletter")}
+            className={`px-4 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl transition-all flex items-center gap-2.5 shadow-sm active:scale-95 ${
+              activeTab === "newsletter"
+                ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/30 border-2 border-indigo-400 scale-[1.02]"
+                : "bg-slate-800 text-white border-2 border-slate-700 hover:border-indigo-500/80 hover:bg-slate-750"
+            }`}
+          >
+            <Mail className={`w-4 h-4 ${activeTab === "newsletter" ? "text-white" : "text-indigo-400"}`} />
+            <span>Correos</span>
           </button>
         </div>
       </header>
@@ -1730,6 +1758,28 @@ export default function AdminDashboardPage() {
         {activeTab === "notice" && (
           <SiteNoticePanel
             onStatusChange={(enabled) => setNoticeEnabled(enabled)}
+            onSavedToast={(msg) => {
+              setOrderToastMessage(msg);
+              setTimeout(() => setOrderToastMessage(null), 3500);
+            }}
+          />
+        )}
+
+        {/* TAB 6: CONFIGURACIÓN DE ENVÍOS (CORREO URUGUAYO) */}
+        {activeTab === "shipping" && (
+          <ShippingConfigPanel
+            onConfigChange={(cfg) => setAdminShippingConfig(cfg)}
+            onSavedToast={(msg) => {
+              setOrderToastMessage(msg);
+              setTimeout(() => setOrderToastMessage(null), 3500);
+            }}
+          />
+        )}
+
+        {/* TAB 7: CORREOS / NOVEDADES CON RESEND */}
+        {activeTab === "newsletter" && (
+          <NewsletterPanel
+            shippingConfig={adminShippingConfig}
             onSavedToast={(msg) => {
               setOrderToastMessage(msg);
               setTimeout(() => setOrderToastMessage(null), 3500);

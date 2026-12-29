@@ -1,7 +1,12 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import { Product, Order, OrderStatus, CartItem, Customer } from "@/types";
+import { Product, Order, OrderStatus, CartItem, Customer, ShippingConfig } from "@/types";
+import {
+  DEFAULT_SHIPPING_CONFIG,
+  calculateShippingCost,
+  sanitizeShippingConfig,
+} from "@/lib/shipping-config";
 import { saveOrder } from "@/lib/orders";
 import {
   registerOrUpdateCustomer,
@@ -123,8 +128,21 @@ export default function ManualOrderModal({
   const [shippingMethodName, setShippingMethodName] = useState("Retiro en Local (San José de Mayo)");
   const [orderStatus, setOrderStatus] = useState<OrderStatus>("pago_confirmado");
 
-  // Estado de guardado
+  // Estado de guardado y config dinámica de envíos
   const [isSaving, setIsSaving] = useState(false);
+  const [shippingConfig, setShippingConfig] = useState<ShippingConfig>(DEFAULT_SHIPPING_CONFIG);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    fetch("/api/shipping-config?fresh=1", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && typeof data === "object") {
+          setShippingConfig(sanitizeShippingConfig(data as Partial<ShippingConfig>));
+        }
+      })
+      .catch(() => {});
+  }, [isOpen]);
 
   // Helper para precargar datos de un cliente guardado
   const applyCustomerData = (cust: Customer) => {
@@ -197,12 +215,15 @@ export default function ManualOrderModal({
         0
       );
       const discountedSub = Math.max(0, itemsSub - loadedDiscountAmount);
-      const lowShip = resolvedShipName.toLowerCase();
       const shipCost =
-        (lowShip.includes("correo") || lowShip.includes("cotmi")) &&
-        lowShip.includes("domicilio")
-          ? 200
-          : 0;
+        typeof orderToEdit.shippingCost === "number"
+          ? orderToEdit.shippingCost
+          : calculateShippingCost({
+              shippingMethodName: resolvedShipName,
+              deliveryType: orderToEdit.deliveryType || orderToEdit.customer?.deliveryType,
+              subtotal: discountedSub,
+              config: shippingConfig,
+            });
       const mpExtra =
         resolvedPayId === "mercado_pago_online"
           ? parseFloat(((discountedSub + shipCost) * 0.1).toFixed(2))
@@ -324,12 +345,11 @@ export default function ManualOrderModal({
     parseFloat((computedItemsTotal - discountAmount).toFixed(2))
   );
 
-  const lowerShip = shippingMethodName.toLowerCase();
-  const shippingCost =
-    (lowerShip.includes("correo") || lowerShip.includes("cotmi")) &&
-    lowerShip.includes("domicilio")
-      ? 200
-      : 0;
+  const shippingCost = calculateShippingCost({
+    shippingMethodName,
+    subtotal: discountedItemsSubtotal,
+    config: shippingConfig,
+  });
 
   const isMp = paymentMethodId === "mercado_pago_online";
   const mpSurcharge = isMp
@@ -920,7 +940,15 @@ export default function ManualOrderModal({
               </select>
               {/* Leyenda informativa clara */}
               <p className="text-[11px] text-slate-500 mt-1 leading-snug">
-                ℹ️ <strong>Reglas de envío:</strong> Correo Uruguayo y COTMI a domicilio suman <strong>+$200 UYU</strong>; retiros en agencia (DAC, Correo, COTMI) y envíos por DAC son a cargo del comprador en destino ($0 aquí); retiro en taller sin costo ($0). Despacho en agencia en San José siempre sin cargo.
+                ℹ️ <strong>Reglas de envío:</strong> Correo Uruguayo tiene tarifa única de{" "}
+                <strong>+${shippingConfig.correoFlatPrice.toLocaleString("es-UY")} UYU</strong>{" "}
+                (domicilio y agencia)
+                {shippingConfig.correoFreeShippingEnabled && (
+                  <>
+                    {" "}y es <strong>GRATIS desde ${shippingConfig.correoFreeShippingThreshold.toLocaleString("es-UY")} UYU</strong>
+                  </>
+                )}
+                ; COTMI domicilio suma <strong>+${shippingConfig.cotmiHomePrice.toLocaleString("es-UY")} UYU</strong>; DAC y COTMI agencia se abonan en destino ($0 aquí); retiro en taller sin costo ($0).
               </p>
             </div>
 
@@ -1122,9 +1150,17 @@ export default function ManualOrderModal({
                     <span>Envío:</span>
                     <span className="font-mono font-bold">
                       {shippingCost > 0
-                        ? "+$200 UYU (Domicilio Correo/COTMI)"
-                        : lowerShip.includes("local")
+                        ? `+$${shippingCost.toLocaleString("es-UY")} UYU (${
+                            shippingMethodName.toLowerCase().includes("correo")
+                              ? "Correo Uruguayo"
+                              : "Domicilio COTMI"
+                          })`
+                        : shippingMethodName.toLowerCase().includes("local")
                         ? "$0 (Retiro en taller)"
+                        : shippingMethodName.toLowerCase().includes("correo") &&
+                          shippingConfig.correoFreeShippingEnabled &&
+                          discountedItemsSubtotal >= shippingConfig.correoFreeShippingThreshold
+                        ? "GRATIS (Correo Uruguayo)"
                         : "$0 (Pago en destino por comprador)"}
                     </span>
                   </div>
@@ -1158,7 +1194,7 @@ export default function ManualOrderModal({
                 <span className="text-xs font-bold text-slate-500">UYU</span>
               </span>
               <span className="text-[11px] text-slate-500 font-medium">
-                (Ítems: ${computedItemsTotal} UYU{discountAmount > 0 ? ` • Desc: -$${discountAmount} UYU` : ""} • Envío: {shippingCost > 0 ? "+$200 UYU" : lowerShip.includes("local") ? "$0 (Taller)" : "$0 (Destino)"}{isMp ? ` • Recargo MP: +$${mpSurcharge} UYU` : ""})
+                (Ítems: ${computedItemsTotal} UYU{discountAmount > 0 ? ` • Desc: -$${discountAmount} UYU` : ""} • Envío: {shippingCost > 0 ? `+$${shippingCost.toLocaleString("es-UY")} UYU` : shippingMethodName.toLowerCase().includes("local") ? "$0 (Taller)" : shippingMethodName.toLowerCase().includes("correo") && shippingConfig.correoFreeShippingEnabled && discountedItemsSubtotal >= shippingConfig.correoFreeShippingThreshold ? "GRATIS" : "$0 (Destino)"}{isMp ? ` • Recargo MP: +$${mpSurcharge} UYU` : ""})
               </span>
             </div>
           </div>

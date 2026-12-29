@@ -2522,3 +2522,29 @@ DESPLIEGUE A PRODUCCIÓN: REGLAS Y COSTOS DE ENVÍO (CORREO, COTMI, DAC)
   - Verificación en producción: `/guias` y las 4 guías responden `HTTP 200` en HTML (`table=True`, `schema=True`) y en `Accept: text/markdown` (`text/markdown; charset=utf-8`). `node scripts/ping-indexnow.js` → **`HTTP 200` | 48 URLs enviadas**. `auditar-seo-geo.js` → **14/14 `[OK]`**.
 - **Redes oficiales en `sameAs` y canales [2026-12-28]**:
   - Agregado `https://www.facebook.com/kamalusosj/` (y mantenida limpia `https://www.instagram.com/kamaluso_sanjose/` sin parámetros de tracking `?hvrq=...`) en `src/lib/schema.ts`, `src/components/layout/Footer.tsx`, `public/llms.txt`, `public/llms-full.txt` y `src/middleware.ts` (`/sobre-nosotros`, `/contacto`).
+
+
+---
+### [2026-12-28] Confrontación Drive (Webnode) vs Nueva Web y PDF mes a mes
+- **Análisis Drive (`pedidos`) vs Producción (Vercel Blob `orders.json`)**:
+  - Webnode XMLs sin solapamiento: 333 pedidos (26/10/2021 al 29/07/2026) + 6 PDFs anuales (2021–2026).
+  - Nueva Web: 95 pedidos válidos (18/09/2026 al 28/12/2026) — 65 online ($ 125.864, 494 u.) y 30 manuales ($ 98.152,50, 497 u.), total $ 224.016,50 (991 u.).
+- **Generación de PDF mes a mes**:
+  - Creado `exports/pedidos_nueva_web_mes_a_mes_2026.pdf` (16 páginas A4) con ReportLab replicando el estilo visual exacto de los PDFs históricos de Webnode (paleta `#123C56` y `#C95B3C`, tarjetas KPI, nota del período, resumen por canales/productos y detalle completo de pedidos con pie numerado).
+  - Incluye portada consolidada (Sep–Dic 2026) y secciones separadas para Septiembre (4), Octubre (25), Noviembre (30) y Diciembre (36).
+  - Corregidas dos colisiones de clasificación detectadas durante la verificación: `COTMI` (4 pedidos) separado de `Retiro en local` (13), y `Efectivo / Local` (5 pedidos) separado de `OCA Blue` (8) por subcadena `"oca"` dentro de `"local"`.
+
+
+---
+### [2026-12-29] Implementación Fase 1 (Envío Correo Uruguayo) + Fase 2 (Correos / Novedades con Resend)
+- **Fase 1 — Envíos Correo Uruguayo (\$ 250 único / Gratis desde \$ 4.000, domicilio y agencia)**:
+  - Creado tipo `ShippingConfig` (`src/types/index.ts`), `data/shipping-config.json`, `src/lib/shipping-config.ts`, `src/lib/shipping-config-server.ts` (Vercel Blob + fallback local + caché) y API `/api/shipping-config` (`GET` público, `PUT` protegido admin + revalidación).
+  - Creados `ShippingConfigContext.tsx` y `ShippingPromoBar.tsx` e integrados en `src/app/layout.tsx`.
+  - Integrado en `CartDrawer.tsx` (barra de progreso dinámica para envío gratis), `src/app/checkout/page.tsx` (badges dinámicos, cálculo único domicilio/agencia, explicación y fila en resumen) y `ManualOrderModal.tsx` (precarga automática editable desde la config).
+  - Validación en servidor en `src/app/api/orders/route.ts` y texto de envío actualizado en `src/app/api/payments/create-preference/route.ts`.
+  - Creado panel admin `src/components/admin/ShippingConfigPanel.tsx` (pestaña `Envíos`).
+- **Fase 2 — Módulo de Correos / Novedades con Resend desde `/admin`**:
+  - Creados `src/lib/newsletter-token.ts` (HMAC-SHA256 para bajas), `src/lib/newsletter-server.ts` (audiencia única deduplicada, bajas y campañas en Vercel Blob + fallback local) y `src/lib/newsletter-mailer.ts` (plantilla HTML con branding Kamaluso, bloque opcional promo Correo Uruguayo y envío por lotes con Resend).
+  - Creadas APIs `/api/admin/newsletter` (`GET`/`POST` prueba y campaña masiva) y `/api/newsletter/unsubscribe` (`GET` página HTML de baja verificada).
+  - Creado panel admin `src/components/admin/NewsletterPanel.tsx` (pestaña `Correos`) con 3 plantillas prearmadas, envío de prueba, doble confirmación e historial.
+- **Verificación**: `npx tsc --noEmit` (0 errores), matriz de 11 casos de envío y tokens HMAC OK, `npm run build` compilado (86/86 páginas).

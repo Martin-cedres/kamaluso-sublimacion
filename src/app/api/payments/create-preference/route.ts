@@ -101,8 +101,8 @@ export async function POST(req: Request) {
     if (resolvedShippingCost > 0) {
       preferenceItems.push({
         id: "envio-domicilio",
-        title: `Costo de Envío (${shippingMethodName || "Envío a Domicilio"})`,
-        description: "Envío a domicilio incluido en el pedido",
+        title: `Costo de Envío (${shippingMethodName || "Envío"})`,
+        description: "Envío incluido en el pedido",
         quantity: 1,
         unit_price: resolvedShippingCost,
         currency_id: "UYU",

@@ -157,6 +157,15 @@ export function resolveOrderShippingCost(
   return 0;
 }
 
+export interface ShippingConfig {
+  correoFlatPrice: number;
+  correoFreeShippingEnabled: boolean;
+  correoFreeShippingThreshold: number;
+  cotmiHomePrice: number;
+  showPromoBar: boolean;
+  updatedAt: string;
+}
+
 export interface SiteNoticeConfig {
   enabled: boolean;
   showPopup: boolean;

@@ -17,7 +17,9 @@ import {
   isPlaceholderAddress,
   loadServerCatalog,
 } from "@/lib/checkout-security";
-import { CartItem, resolveOrderShippingCost } from "@/types";
+import { CartItem } from "@/types";
+import { calculateShippingCost } from "@/lib/shipping-config";
+import { getServerShippingConfig } from "@/lib/shipping-config-server";
 
 const ALLOWED_WEB_PAYMENT_METHODS = new Set([
   "brou",
@@ -206,10 +208,12 @@ export async function POST(request: Request) {
           verifiedItems.reduce((sum, it) => sum + Number(it.product.price) * it.quantity, 0) * 100
         ) / 100;
 
-        const serverShippingCost = resolveOrderShippingCost({
+        const shippingConfig = await getServerShippingConfig();
+        const serverShippingCost = calculateShippingCost({
           shippingMethodName: body.shippingMethodName,
           deliveryType,
-          customer,
+          subtotal: serverSubtotal,
+          config: shippingConfig,
         });
 
         const isMp = body.paymentMethodId === "mercado_pago_online";

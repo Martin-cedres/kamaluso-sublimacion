@@ -5,6 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/components/cart/CartContext";
+import { useShippingConfig } from "@/components/shipping/ShippingConfigContext";
+import {
+  calculateShippingCost,
+  getCorreoFreeShippingProgress,
+} from "@/lib/shipping-config";
 import {
   ShoppingBag,
   ArrowLeft,
@@ -66,6 +71,8 @@ function extractCleanHomeNotes(observations?: string): string {
 export default function CheckoutPage() {
   const router = useRouter();
   const { cart, totalPrice, clearCart } = useCart();
+  const { shippingConfig } = useShippingConfig();
+  const correoProgress = getCorreoFreeShippingProgress(totalPrice, shippingConfig);
 
   // Contacto & Facturación
   const [customerEmail, setCustomerEmail] = useState("");
@@ -312,11 +319,31 @@ export default function CheckoutPage() {
     } catch {}
   };
 
-  // Regla de cálculo de envío según Agencia y Modalidad
-  const shippingCost =
-    deliveryMode === "domicilio" && (shippingAgency === "correo" || shippingAgency === "cotmi")
-      ? 200
-      : 0;
+  // Regla de cálculo de envío dinámica desde Admin (Correo: precio único domicilio/agencia o gratis desde umbral)
+  const previewShippingMethodName =
+    deliveryMode === "local"
+      ? "Retiro en Local Kamaluso (San José de Mayo)"
+      : shippingAgency === "correo"
+      ? deliveryMode === "domicilio"
+        ? "Correo Uruguayo - Envío a Domicilio"
+        : "Correo Uruguayo - Retiro en Sucursal"
+      : shippingAgency === "cotmi"
+      ? deliveryMode === "domicilio"
+        ? "Agencia COTMI - Envío a Domicilio"
+        : "Agencia COTMI - Retiro en Sucursal"
+      : deliveryMode === "domicilio"
+      ? "DAC - Envío a Domicilio"
+      : "DAC - Retiro en Sucursal";
+
+  const shippingCost = calculateShippingCost({
+    shippingMethodName: previewShippingMethodName,
+    deliveryType: deliveryMode,
+    subtotal: totalPrice,
+    config: shippingConfig,
+  });
+
+  const isCorreoSelected = deliveryMode !== "local" && shippingAgency === "correo";
+  const isCorreoFree = isCorreoSelected && correoProgress.qualified;
 
   // Cálculos de Totales y Recargo Mercado Pago (10% sobre productos + envío)
   const isMp = paymentMethod === "mercado_pago_online";
@@ -1034,12 +1061,18 @@ export default function CheckoutPage() {
                         { id: "cotmi", name: "COTMI", sub: "Línea Ruta 1 / San José" },
                       ].map((ag) => {
                         const isSelected = shippingAgency === ag.id;
-                        const isDac = ag.id === "dac";
-                        const isPaidHome = !isDac && deliveryMode === "domicilio";
-                        const badgeText = isDac
+                        const isCorreo = ag.id === "correo";
+                        const isCotmiHome = ag.id === "cotmi" && deliveryMode === "domicilio";
+                        const isFreeCorreoCard = isCorreo && correoProgress.qualified;
+                        const isPaidHome = isCotmiHome || (isCorreo && !isFreeCorreoCard);
+                        const badgeText = isCorreo
+                          ? isFreeCorreoCard
+                            ? "¡ENVÍO GRATIS!"
+                            : `+$${shippingConfig.correoFlatPrice.toLocaleString("es-UY")} UYU (Precio único)`
+                          : ag.id === "dac"
                           ? "Flete a cargo del comprador (en destino)"
                           : deliveryMode === "domicilio"
-                          ? "+$200 UYU (Envío a domicilio)"
+                          ? `+$${shippingConfig.cotmiHomePrice.toLocaleString("es-UY")} UYU (Envío a domicilio)`
                           : "$0 aquí • Pagas al retirar en agencia";
 
                         return (
@@ -1064,14 +1097,28 @@ export default function CheckoutPage() {
                                 {ag.sub}
                               </span>
                             </div>
-                            <div className="mt-2 pt-2 border-t border-slate-100">
-                              {isPaidHome ? (
+                            <div className="mt-2 pt-2 border-t border-slate-100 space-y-1">
+                              {isFreeCorreoCard ? (
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <span className="inline-block text-[10px] font-black text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md leading-tight">
+                                    {badgeText}
+                                  </span>
+                                  <span className="text-[10px] line-through text-slate-400 font-semibold">
+                                    ${shippingConfig.correoFlatPrice.toLocaleString("es-UY")}
+                                  </span>
+                                </div>
+                              ) : isPaidHome ? (
                                 <span className="inline-block text-[10px] font-black text-pink-700 bg-pink-100 px-2 py-0.5 rounded-md leading-tight">
                                   {badgeText}
                                 </span>
                               ) : (
                                 <span className="inline-block text-[10px] font-semibold text-slate-600 leading-tight">
                                   {badgeText}
+                                </span>
+                              )}
+                              {isCorreo && !isFreeCorreoCard && correoProgress.enabled && (
+                                <span className="block text-[10px] font-bold text-emerald-700 leading-tight">
+                                  Gratis desde ${correoProgress.threshold.toLocaleString("es-UY")} (te faltan ${correoProgress.remaining.toLocaleString("es-UY")})
                                 </span>
                               )}
                             </div>
@@ -1196,8 +1243,22 @@ export default function CheckoutPage() {
                         </p>
                       )}
                       <p className="text-[11px] text-slate-500">
-                        📌 Despacharemos a esta sucursal. Retirarás con tu Cédula de Identidad o Nombre. Flete a pagar
-                        en destino a la agencia.
+                        {shippingAgency === "correo" ? (
+                          isCorreoFree ? (
+                            <>
+                              Despacharemos a esta sucursal. Retirarás con tu Cédula de Identidad.{" "}
+                              <strong className="text-emerald-700">¡Envío GRATIS bonificado!</strong>
+                            </>
+                          ) : (
+                            <>
+                              Despacharemos a esta sucursal. Retirarás con tu Cédula de Identidad. El envío por Correo Uruguayo (${shippingConfig.correoFlatPrice.toLocaleString("es-UY")}) queda incluido y pago en este pedido.
+                            </>
+                          )
+                        ) : (
+                          <>
+                            Despacharemos a esta sucursal. Retirarás con tu Cédula de Identidad o Nombre. Flete a pagar en destino a la agencia.
+                          </>
+                        )}
                       </p>
                     </div>
                   ) : (
@@ -1256,19 +1317,50 @@ export default function CheckoutPage() {
                     </p>
 
                     {/* Explicación según modalidad y agencia */}
-                    {deliveryMode === "domicilio" && (shippingAgency === "correo" || shippingAgency === "cotmi") && (
-                      <div className="p-3 bg-pink-50 border border-pink-200 rounded-xl text-pink-950 space-y-1">
-                        <div className="flex items-center gap-1.5 font-black text-pink-700">
-                          <CheckCircle2 className="w-4 h-4 text-pink-600 flex-shrink-0" />
-                          <span>Envío a Domicilio incluido (+ $200 UYU)</span>
+                    {shippingAgency === "correo" && isCorreoFree && (
+                      <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-950 space-y-1">
+                        <div className="flex items-center gap-1.5 font-black text-emerald-700">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                          <span>¡ENVÍO GRATIS por Correo Uruguayo!</span>
                         </div>
-                        <p className="text-[11px] text-pink-900 leading-relaxed font-medium">
-                          Se suman <strong>+$200 UYU</strong> al total del pedido para dejar el envío a domicilio por <strong>{getShippingAgencyName()}</strong> ya pago. ¡No deberás abonar nada de flete al recibir tu encomienda en tu puerta!
+                        <p className="text-[11px] text-emerald-900 leading-relaxed font-medium">
+                          Tu compra alcanza los <strong>${correoProgress.threshold.toLocaleString("es-UY")} UYU</strong>, así que el envío por Correo Uruguayo ({deliveryMode === "domicilio" ? "a domicilio" : "retiro en agencia"}) te sale <strong>$0 UYU</strong>. ¡Ahorrás ${shippingConfig.correoFlatPrice.toLocaleString("es-UY")} UYU!
                         </p>
                       </div>
                     )}
 
-                    {deliveryMode === "agencia" && (shippingAgency === "correo" || shippingAgency === "cotmi") && (
+                    {shippingAgency === "correo" && !isCorreoFree && (
+                      <div className="p-3 bg-pink-50 border border-pink-200 rounded-xl text-pink-950 space-y-1">
+                        <div className="flex items-center gap-1.5 font-black text-pink-700">
+                          <CheckCircle2 className="w-4 h-4 text-pink-600 flex-shrink-0" />
+                          <span>
+                            Envío Correo Uruguayo precio único (+${shippingConfig.correoFlatPrice.toLocaleString("es-UY")} UYU)
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-pink-900 leading-relaxed font-medium">
+                          Se suman <strong>+${shippingConfig.correoFlatPrice.toLocaleString("es-UY")} UYU</strong> al total para dejar pago tu envío por Correo Uruguayo ({deliveryMode === "domicilio" ? "a domicilio" : "retiro en agencia"}).
+                          {correoProgress.enabled && (
+                            <>
+                              {" "}Sumá <strong>${correoProgress.remaining.toLocaleString("es-UY")} UYU</strong> más en productos y te queda <strong>¡GRATIS!</strong>
+                            </>
+                          )}
+                        </p>
+                      </div>
+                    )}
+
+                    {deliveryMode === "domicilio" && shippingAgency === "cotmi" && (
+                      <div className="p-3 bg-pink-50 border border-pink-200 rounded-xl text-pink-950 space-y-1">
+                        <div className="flex items-center gap-1.5 font-black text-pink-700">
+                          <CheckCircle2 className="w-4 h-4 text-pink-600 flex-shrink-0" />
+                          <span>Envío a Domicilio incluido (+${shippingConfig.cotmiHomePrice.toLocaleString("es-UY")} UYU)</span>
+                        </div>
+                        <p className="text-[11px] text-pink-900 leading-relaxed font-medium">
+                          Se suman <strong>+${shippingConfig.cotmiHomePrice.toLocaleString("es-UY")} UYU</strong> al total del pedido para dejar el envío a domicilio por <strong>{getShippingAgencyName()}</strong> ya pago. ¡No deberás abonar nada de flete al recibir tu encomienda en tu puerta!
+                        </p>
+                      </div>
+                    )}
+
+                    {deliveryMode === "agencia" && shippingAgency === "cotmi" && (
                       <div className="p-3 bg-slate-100 border border-slate-200 rounded-xl text-slate-800 space-y-1">
                         <div className="flex items-center gap-1.5 font-black text-slate-900">
                           <Building2 className="w-4 h-4 text-slate-700 flex-shrink-0" />
@@ -1432,14 +1524,20 @@ export default function CheckoutPage() {
                 </div>
 
                 <div className="flex justify-between items-center text-slate-600 font-medium">
-                  <span>Flete / Envío:</span>
+                  <span>
+                    {isCorreoSelected ? "Envío (Correo Uruguayo):" : "Flete / Envío:"}
+                  </span>
                   {deliveryMode === "local" ? (
                     <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
                       Retiro Gratis en Taller ($0)
                     </span>
+                  ) : isCorreoFree ? (
+                    <span className="font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                      GRATIS ($0)
+                    </span>
                   ) : shippingCost > 0 ? (
                     <span className="font-extrabold text-pink-700 bg-pink-50 px-2 py-0.5 rounded-md">
-                      +$200 UYU (Envío a domicilio)
+                      +${shippingCost.toLocaleString("es-UY")} UYU{isCorreoSelected ? " (Precio único)" : " (Domicilio)"}
                     </span>
                   ) : (
                     <span className="font-bold text-slate-700">
