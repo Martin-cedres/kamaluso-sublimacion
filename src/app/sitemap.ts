@@ -1,5 +1,6 @@
 import { MetadataRoute } from "next";
 import { getAllProducts, CATEGORIES } from "@/lib/products";
+import { GEO_GUIDES } from "@/lib/guides";
 import redirects from "../../data/redirects.json";
 
 export const revalidate = 86400;
@@ -79,6 +80,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.85,
     },
+    {
+      url: `${baseUrl}/guias`,
+      lastModified: SITE_LAST_MODIFIED,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    ...GEO_GUIDES.map((guide) => ({
+      url: `${baseUrl}/guias/${guide.slug}`,
+      lastModified: SITE_LAST_MODIFIED,
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
+    })),
     {
       url: `${baseUrl}/recursos`,
       lastModified: SITE_LAST_MODIFIED,

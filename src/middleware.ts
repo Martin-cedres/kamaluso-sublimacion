@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import {
+  buildGuideMarkdown,
+  buildGuidesIndexMarkdown,
+  getGuideBySlug,
+} from "@/lib/guides";
 
 const AGENT_LINK_HEADER = [
   '</.well-known/api-catalog>; rel="api-catalog"',
@@ -272,6 +277,43 @@ export function middleware(request: NextRequest) {
       }
     }
 
+    if (pathname === "/guias" || pathname === "/guias/") {
+      const md = buildGuidesIndexMarkdown();
+      return new NextResponse(md, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/markdown; charset=utf-8",
+          "x-markdown-tokens": String(Math.ceil(md.length / 4)),
+          "Vary": "Accept",
+          "Link": AGENT_LINK_HEADER,
+          "Access-Control-Allow-Origin": "*",
+          "Cache-Control": "public, max-age=1800, stale-while-revalidate=86400",
+        },
+      });
+    }
+
+    if (pathname.startsWith("/guias/")) {
+      const guideSlug = pathname.replace("/guias/", "").replace(/\/+$/, "").trim();
+      const guide = getGuideBySlug(guideSlug);
+      if (!guide) {
+        return buildMarkdownNotFoundResponse(
+          `# 404 — Guía no encontrada\n\nLa guía \`${guideSlug || "(vacía)"}\` no existe.\n\nConsulta el índice en \`https://www.kamaluso.com/guias\`.\n`
+        );
+      }
+      const md = buildGuideMarkdown(guide);
+      return new NextResponse(md, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/markdown; charset=utf-8",
+          "x-markdown-tokens": String(Math.ceil(md.length / 4)),
+          "Vary": "Accept",
+          "Link": AGENT_LINK_HEADER,
+          "Access-Control-Allow-Origin": "*",
+          "Cache-Control": "public, max-age=1800, stale-while-revalidate=86400",
+        },
+      });
+    }
+
     const md = buildMarkdownResponse(pathname);
     const tokenCount = Math.ceil(md.length / 4);
 
@@ -302,6 +344,8 @@ export const config = {
     "/guia-sublimacion-papeleria",
     "/mayoristas",
     "/emprender-en-papeleria-sublimable",
+    "/guias",
+    "/guias/:path*",
     "/faq",
     "/recursos",
     "/devoluciones",

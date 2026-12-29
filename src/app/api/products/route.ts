@@ -9,6 +9,7 @@ import {
 } from "@/lib/admin-auth-server";
 import { Product } from "@/types";
 import { sanitizeProduct, INITIAL_PRODUCTS, ensureCompleteCatalog } from "@/lib/products";
+import { notifyIndexNow } from "@/lib/indexnow";
 
 export const dynamic = "force-dynamic";
 
@@ -208,6 +209,21 @@ export async function POST(request: Request) {
       console.warn("Error en revalidateTag", revalErr);
     }
 
+    if (process.env.NODE_ENV === "production") {
+      const urlsToPing = ["/", "/mayoristas"];
+      if (body && !Array.isArray(body)) {
+        if (typeof body.slug === "string" && body.slug.trim()) {
+          urlsToPing.push(`/p/${body.slug.trim()}`);
+        }
+        if (typeof body.category === "string" && body.category.trim()) {
+          urlsToPing.push(`/categoria/${body.category.trim()}`);
+        }
+      }
+      notifyIndexNow(urlsToPing).catch((err) =>
+        console.warn("IndexNow POST warning:", err)
+      );
+    }
+
     return NextResponse.json({ success: true, url: blobUrl, products: updatedProducts });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -274,6 +290,19 @@ export async function DELETE(request: Request) {
         revalidatePath(`/categoria/${productToDelete.category}`);
       }
     } catch (revalErr) {}
+
+    if (process.env.NODE_ENV === "production") {
+      const urlsToPing = ["/", "/mayoristas"];
+      if (productToDelete?.slug) {
+        urlsToPing.push(`/p/${productToDelete.slug}`);
+      }
+      if (productToDelete?.category) {
+        urlsToPing.push(`/categoria/${productToDelete.category}`);
+      }
+      notifyIndexNow(urlsToPing).catch((err) =>
+        console.warn("IndexNow DELETE warning:", err)
+      );
+    }
 
     return NextResponse.json({ success: true, products: filtered });
   } catch (error: any) {

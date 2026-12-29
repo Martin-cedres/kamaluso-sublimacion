@@ -88,6 +88,11 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link href="/guias" className="hover:text-white transition-colors text-sky-400 font-semibold">
+                📚 Guías Comparativas GEO
+              </Link>
+            </li>
+            <li>
               <Link href="/recursos" className="hover:text-white transition-colors flex items-center gap-1 text-brand-400 font-semibold">
                 <Download className="w-3.5 h-3.5" />
                 <span>Plantillas PDF Descargables</span>
