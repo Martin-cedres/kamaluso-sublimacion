@@ -50,7 +50,7 @@ async function loadServerProducts(forceFresh = false): Promise<Product[]> {
   const cache = globalThis.__kamaluso_products_cache__!;
   const now = Date.now();
 
-  if (!forceFresh && cache.products.length > 1 && now - cache.lastFetched < 3_600_000) {
+  if (!forceFresh && cache.products.length > 1 && now - cache.lastFetched < 30_000) {
     return cache.products;
   }
 
@@ -199,6 +199,8 @@ export async function POST(request: Request) {
       revalidatePath("/admin");
       revalidatePath("/mayoristas");
       revalidatePath("/sitemap.xml");
+      revalidatePath("/llms.txt");
+      revalidatePath("/llms-full.txt");
       if (body && body.slug) {
         revalidatePath(`/p/${body.slug}`);
       }
@@ -283,6 +285,8 @@ export async function DELETE(request: Request) {
       revalidatePath("/admin");
       revalidatePath("/mayoristas");
       revalidatePath("/sitemap.xml");
+      revalidatePath("/llms.txt");
+      revalidatePath("/llms-full.txt");
       if (productToDelete?.slug) {
         revalidatePath(`/p/${productToDelete.slug}`);
       }

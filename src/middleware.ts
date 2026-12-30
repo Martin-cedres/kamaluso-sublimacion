@@ -20,25 +20,6 @@ const AGENT_LINK_HEADER = [
 ].join(", ");
 
 function buildMarkdownResponse(pathname: string): string {
-  if (pathname.startsWith("/p/")) {
-    const slug = pathname.replace("/p/", "").trim();
-    return `# Producto: ${slug} | Kamaluso Sublimación Uruguay
-
-Insumo de papelería sublimable fabricado en Uruguay por Kamaluso (San José de Mayo).
-
-## Especificaciones Generales
-- **Tapas:** Cartón Cristal 350gr con tratamiento de polímero virgen de alta adherencia y brillo.
-- **Encuadernación:** Espiral continuo plástico resistente.
-- **Sublimación:** 170ºC a 180ºC por 120 segundos en prensa plana. Enfriar bajo peso plano durante 60-120s.
-- **Moneda:** Pesos Uruguayos (UYU).
-- **Despacho:** Envíos a todo Uruguay vía DAC, Correo Uruguayo y COTMI.
-
-Para consultar detalles específicos en tiempo real, invocar la API:
-- \`GET https://www.kamaluso.com/api/products\`
-- O herramienta MCP: \`get_product_details(slugOrId="${slug}")\`
-`;
-  }
-
   if (pathname.startsWith("/categoria/")) {
     const cat = pathname.replace("/categoria/", "").trim();
     return `# Categoría: ${cat} | Kamaluso Insumos Sublimables Uruguay
@@ -203,44 +184,6 @@ const VALID_CATEGORY_SLUGS = new Set([
   "outlet",
 ]);
 
-const VALID_PRODUCT_SLUGS = new Set([
-  "agenda-sublimable-semanal",
-  "semanal-vertical-comun",
-  "kit-x10",
-  "agenda-2-dias-a-la-vista",
-  "agenda-1-dia-a-la-vista",
-  "agenda-perpetua",
-  "semanal-horizontal-flor",
-  "semanal-vertical-flor",
-  "semanal-sh-horizontal",
-  "planner-rombos",
-  "agenda-profesor-perpetua",
-  "lashista-perpetua",
-  "control-de-embarazo",
-  "manicurista-perpetua",
-  "cartulina-sublimable-x10",
-  "pack-2-tapas",
-  "recetario-color",
-  "recetario-negro",
-  "recetario-infantil",
-  "citas-juntos-100",
-  "planner-verde",
-  "libreta-sublimable-tamano-15x21-cm",
-  "cuaderno",
-  "block-sublimable-10x15cm-con-renglones",
-  "block-sublimable-10x15cm-sin-renglones",
-  "cuadernola-21x30-sublimable",
-  "marcador-sublimable-x10",
-  "calendario-sublimable-x-20",
-  // Aliases antiguos que redirigen
-  "recetario-infantil-sublimable1",
-  "cuadernola-21x30",
-  "recetario-ifantil",
-  "semanal-vertival-flor",
-  "copia-de-block-sublimable-10x15cm-con-renglones",
-  "block-10x15cm-con-renglones-sublimable",
-]);
-
 function buildMarkdownNotFoundResponse(message: string): NextResponse {
   const tokenCount = Math.ceil(message.length / 4);
   return new NextResponse(message, {
@@ -262,12 +205,10 @@ export function middleware(request: NextRequest) {
   // Content negotiation para Agentes de IA que solicitan Markdown (Accept: text/markdown)
   if (acceptHeader.includes("text/markdown")) {
     if (pathname.startsWith("/p/")) {
-      const slug = pathname.replace("/p/", "").replace(/\/+$/, "").trim();
-      if (!VALID_PRODUCT_SLUGS.has(slug)) {
-        return buildMarkdownNotFoundResponse(
-          `# 404 — Producto no encontrado\n\nEl producto \`${slug || "(vacío)"}\` no existe en el catálogo de Kamaluso Sublimación.\n\nConsulta los productos disponibles en \`https://www.kamaluso.com/api/products\` o visita \`https://www.kamaluso.com/\`.\n`
-        );
-      }
+      const slug = pathname.replace(/^\/p\//, "").replace(/\/+$/, "").trim();
+      return NextResponse.rewrite(
+        new URL(`/api/llms?mode=product&slug=${encodeURIComponent(slug)}`, request.url)
+      );
     }
 
     if (pathname.startsWith("/categoria/")) {

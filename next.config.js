@@ -23,16 +23,28 @@ const nextConfig = {
     return redirects;
   },
   async rewrites() {
-    return [
-      {
-        source: "/google-shopping.xml",
-        destination: "/api/feed/google-shopping",
-      },
-      {
-        source: "/api/v1/:path*",
-        destination: "/api/:path*",
-      },
-    ];
+    return {
+      beforeFiles: [
+        {
+          source: "/llms.txt",
+          destination: "/api/llms?mode=short",
+        },
+        {
+          source: "/llms-full.txt",
+          destination: "/api/llms?mode=full",
+        },
+      ],
+      afterFiles: [
+        {
+          source: "/google-shopping.xml",
+          destination: "/api/feed/google-shopping",
+        },
+        {
+          source: "/api/v1/:path*",
+          destination: "/api/:path*",
+        },
+      ],
+    };
   },
   async headers() {
     const agentLinkHeader = [
@@ -48,6 +60,15 @@ const nextConfig = {
       '</developers>; rel="service-doc"',
     ].join(", ");
 
+    const publicApiCorsHeaders = [
+      { key: "Access-Control-Allow-Origin", value: "*" },
+      { key: "Access-Control-Allow-Methods", value: "GET, POST, OPTIONS" },
+      { key: "RateLimit-Limit", value: "120" },
+      { key: "RateLimit-Remaining", value: "119" },
+      { key: "RateLimit-Reset", value: "60" },
+      { key: "RateLimit-Policy", value: "120;w=60" },
+    ];
+
     return [
       {
         source: "/:path*",
@@ -55,6 +76,26 @@ const nextConfig = {
           {
             key: "Link",
             value: agentLinkHeader,
+          },
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=63072000; includeSubDomains; preload",
+          },
+          {
+            key: "X-Content-Type-Options",
+            value: "nosniff",
+          },
+          {
+            key: "X-Frame-Options",
+            value: "DENY",
+          },
+          {
+            key: "Referrer-Policy",
+            value: "strict-origin-when-cross-origin",
+          },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
           },
         ],
       },
@@ -104,26 +145,32 @@ const nextConfig = {
       },
       {
         source: "/api/products",
-        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          ...publicApiCorsHeaders,
+        ],
       },
       {
         source: "/api/mcp",
-        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          ...publicApiCorsHeaders,
+        ],
       },
       {
         source: "/api/health",
-        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          ...publicApiCorsHeaders,
+        ],
       },
       {
-        source: "/api/:path*",
-        headers: [
-          { key: "Access-Control-Allow-Origin", value: "*" },
-          { key: "Access-Control-Allow-Methods", value: "GET, POST, OPTIONS" },
-          { key: "RateLimit-Limit", value: "120" },
-          { key: "RateLimit-Remaining", value: "119" },
-          { key: "RateLimit-Reset", value: "60" },
-          { key: "RateLimit-Policy", value: "120;w=60" },
-        ],
+        source: "/api/feed/:path*",
+        headers: publicApiCorsHeaders,
+      },
+      {
+        source: "/api/llms",
+        headers: publicApiCorsHeaders,
       },
     ];
   },

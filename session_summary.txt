@@ -2548,3 +2548,10 @@ DESPLIEGUE A PRODUCCIÓN: REGLAS Y COSTOS DE ENVÍO (CORREO, COTMI, DAC)
   - Creadas APIs `/api/admin/newsletter` (`GET`/`POST` prueba y campaña masiva) y `/api/newsletter/unsubscribe` (`GET` página HTML de baja verificada).
   - Creado panel admin `src/components/admin/NewsletterPanel.tsx` (pestaña `Correos`) con 3 plantillas prearmadas, envío de prueba, doble confirmación e historial.
 - **Verificación**: `npx tsc --noEmit` (0 errores), matriz de 11 casos de envío y tokens HMAC OK, `npm run build` compilado (86/86 páginas).
+
+### 2026-12-30 - Auditoría y mejoras de Seguridad, GEO/IA, Caché e Higiene
+- **Seguridad (`next.config.js` y `robots.ts`):** agregados headers de seguridad en `/:path*` (`Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`); eliminado CORS abierto `*` en `/api/:path*` y acotado únicamente a `/api/products`, `/api/mcp`, `/api/health`, `/api/feed/:path*` y `/api/llms`; agregados `/api/customers`, `/api/upload`, `/api/send-email` y `/mi-cuenta` a `disallow` en `src/app/robots.ts`.
+- **GEO/IA (`src/app/api/llms/route.ts`, `src/middleware.ts`, `next.config.js`):** creado endpoint dinámico `/api/llms` (`GET`/`HEAD`, cache 6h) con `mode=short`, `mode=full` y `mode=product&slug=...` alimentado desde `getAllProducts()`; rewrites de `/llms.txt` y `/llms-full.txt`; eliminada lista fija `VALID_PRODUCT_SLUGS` en `src/middleware.ts` para que productos nuevos respondan Markdown real en `/p/<slug>`.
+- **Caché y SEO (`src/app/api/products/route.ts`, `src/app/sitemap.ts`):** TTL en memoria de `globalThis.__kamaluso_products_cache__` reducido de 1h a 30s; agregados `revalidatePath("/llms.txt")` y `revalidatePath("/llms-full.txt")` en `POST`/`DELETE`; `SITE_LAST_MODIFIED` actualizado a `new Date()` en `sitemap.ts`.
+- **Higiene (`package.json`, raíz):** movidos `@types/nodemailer` y `@types/qrcode` a `devDependencies`; eliminado `mobile-last-audit.json`.
+- **Verificación:** `npx tsc --noEmit` (exit 0) y `npm run build` (exit 0, 87/87 páginas). Pendiente de commit/deploy a producción.

@@ -8,7 +8,17 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: ["/", "/api/feed/google-shopping", "/google-shopping.xml"],
-        disallow: ["/admin/", "/api/admin/", "/api/orders", "/checkout", "/cdn-cgi/"],
+        disallow: [
+          "/admin/",
+          "/api/admin/",
+          "/api/orders",
+          "/api/customers",
+          "/api/upload",
+          "/api/send-email",
+          "/checkout",
+          "/mi-cuenta",
+          "/cdn-cgi/",
+        ],
       },
       {
         userAgent: [
@@ -37,7 +47,17 @@ export default function robots(): MetadataRoute.Robots {
           "/api/health",
           "/.well-known/",
         ],
-        disallow: ["/admin/", "/api/admin/", "/api/orders", "/checkout", "/cdn-cgi/"],
+        disallow: [
+          "/admin/",
+          "/api/admin/",
+          "/api/orders",
+          "/api/customers",
+          "/api/upload",
+          "/api/send-email",
+          "/checkout",
+          "/mi-cuenta",
+          "/cdn-cgi/",
+        ],
       },
     ],
     sitemap: "https://www.kamaluso.com/sitemap.xml",
