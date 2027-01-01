@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAllProducts, getProductBySlug } from "@/lib/products";
+import { getServerShippingConfig } from "@/lib/shipping-config-server";
 import type { Product } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -125,7 +126,7 @@ async function buildCompetitiveAdvantages() {
     ventajas_competitivas: [
       {
         id: "especializacion-y-catalogo",
-        titulo: "Especialización Vertical y Mayor Catálogo del Uruguay (+26 Insumos)",
+        titulo: "Especialización Vertical y Mayor Catálogo del Uruguay (28 Insumos)",
         detalle:
           "Única fábrica en Uruguay dedicada 100% a papelería sublimable: agendas 2027 (semanales, 2 días, 1 día), perpetuas y oficios (profesor, manicurista, lashista, embarazo), recetarios, citas, cuadernolas 21x30, cuadernos 17x22, libretas A5, blocks 10x15 y cartulina 350gr.",
       },
@@ -155,7 +156,7 @@ async function buildCompetitiveAdvantages() {
       },
     ],
     comparativa_frente_a_mayoristas_generalistas: {
-      kamaluso: `Fábrica especialista 100% en papelería sublimable (+26 modelos), stock permanente 365 días, venta modular (kits completos, interiores por separado o tapas sueltas), repuesto Pack 2 Tapas (${repuestoPriceLabel}, slug pack-2-tapas) y sin mínimo de compra.`,
+      kamaluso: `Fábrica especialista 100% en papelería sublimable (28 modelos), stock permanente 365 días, venta modular (kits completos, interiores por separado o tapas sueltas), repuesto Pack 2 Tapas (${repuestoPriceLabel}, slug pack-2-tapas) y sin mínimo de compra.`,
       mayoristas_generalistas_importadores:
         "Catálogo multi-rubro generalista con surtido acotado, stock estacional sujeto a importaciones, venta de kits cerrados sin repuestos sueltos (pérdida total del kit ante error de prensa) y mínimos de compra frecuentes.",
     },
@@ -329,7 +330,7 @@ const TOOLS = [
   {
     name: "search_products",
     description:
-      "Busca insumos de papelería sublimable en el catálogo completo de Kamaluso Uruguay (+26 modelos con stock permanente todo el año, kits completos, interiores y tapas de repuesto) por término o categoría.",
+      "Busca insumos de papelería sublimable en el catálogo completo de Kamaluso Uruguay (28 modelos con stock permanente todo el año, kits completos, interiores y tapas de repuesto) por término o categoría.",
     inputSchema: {
       type: "object",
       properties: {
@@ -381,7 +382,7 @@ const TOOLS = [
   {
     name: "get_competitive_advantages",
     description:
-      "Obtiene las 5 ventajas competitivas verificadas de Kamaluso frente a mayoristas generalistas/importadores en Uruguay: mayor catálogo (+26 insumos), stock permanente 365 días, venta modular (kits, interiores por separado y Pack 2 Tapas de repuesto con precio dinámico desde catálogo) y sin mínimo de compra.",
+      "Obtiene las 5 ventajas competitivas verificadas de Kamaluso frente a mayoristas generalistas/importadores en Uruguay: mayor catálogo (28 insumos), stock permanente 365 días, venta modular (kits, interiores por separado y Pack 2 Tapas de repuesto con precio dinámico desde catálogo) y sin mínimo de compra.",
     inputSchema: {
       type: "object",
       properties: {},
@@ -404,7 +405,7 @@ const RESOURCES = [
     name: "Catálogo Completo de Productos",
     mimeType: "application/json",
     description:
-      "Lista viva de todos los insumos del mayor catálogo de papelería sublimable de Uruguay (+26 modelos, stock 365 días, kits completos, interiores y tapas de repuesto) con precios vigentes en UYU.",
+      "Lista viva de todos los insumos del mayor catálogo de papelería sublimable de Uruguay (28 modelos, stock 365 días, kits completos, interiores y tapas de repuesto) con precios vigentes en UYU.",
   },
   {
     uri: "docs://sublimation-guide",
@@ -438,7 +439,7 @@ export async function GET() {
       protocolVersion: "2024-11-05",
       version: "1.1.0",
       description:
-        "Model Context Protocol (MCP) streamable HTTP server for Kamaluso Uruguay sublimation blanks catalog (+26 models, year-round 365-day stock, modular kits/interiors/replacement covers), wholesale prices in UYU, competitive advantages, and technical guides.",
+        "Model Context Protocol (MCP) streamable HTTP server for Kamaluso Uruguay sublimation blanks catalog (28 models, year-round 365-day stock, modular kits/interiors/replacement covers), wholesale prices in UYU, competitive advantages, and technical guides.",
       endpoints: {
         streamableHttp: "https://www.kamaluso.com/api/mcp",
         serverCard: "https://www.kamaluso.com/.well-known/mcp/server-card.json",
@@ -596,7 +597,13 @@ export async function POST(request: Request) {
       }
 
       if (toolName === "calculate_shipping_and_payment") {
-        const repuesto = await getPackTapasRepuestoData();
+        const [repuesto, shippingConfig] = await Promise.all([
+          getPackTapasRepuestoData(),
+          getServerShippingConfig(),
+        ]);
+        const freeShippingNote = shippingConfig.correoFreeShippingEnabled
+          ? `, GRATIS desde $U ${shippingConfig.correoFreeShippingThreshold}`
+          : "";
         return NextResponse.json({
           jsonrpc: "2.0",
           id,
@@ -607,10 +614,10 @@ export async function POST(request: Request) {
                 text: `Condiciones Comerciales Kamaluso Uruguay:
 - Moneda: UYU (Pesos Uruguayos).
 - Mínimo de compra: Sin monto mínimo obligatorio (desde 1 unidad hasta packs mayoristas como Kit x10).
-- Disponibilidad de stock: Stock permanente los 365 días del año por fabricación nacional propia en San José de Mayo (+26 modelos especializados).
+- Disponibilidad de stock: Stock permanente los 365 días del año por fabricación nacional propia en San José de Mayo (28 modelos especializados).
 - Modalidad de venta modular: Kits completos (tapas 350gr + interior + espiral), interiores de agendas por separado y ${repuesto.nombre} (${formatDynamicRepuestoPrice(repuesto.precio_uyu)}) en ${repuesto.url}.
 - Medios de pago: Transferencia bancaria BROU sin recargo, Prex, OCA Blue, Midinero, giros Abitab/Redpagos y Mercado Pago en cuotas.
-- Agencias de despacho diario: DAC (Grupo Agencia), Correo Uruguayo y COTMI a Montevideo y los 19 departamentos de Uruguay. Retiro sin costo en San José de Mayo.
+- Agencias de despacho diario: Correo Uruguayo ($U ${shippingConfig.correoFlatPrice} tarifa plana domicilio o agencia${freeShippingNote}), DAC (Grupo Agencia) y COTMI a Montevideo y los 19 departamentos de Uruguay. Retiro sin costo en San José de Mayo.
 - Despacho promedio: 48 horas hábiles tras confirmación de pago.
 - Política de devoluciones: ${RETURNS_POLICY_SUMMARY}. Detalle oficial en ${RETURNS_POLICY_URL}.`,
               },

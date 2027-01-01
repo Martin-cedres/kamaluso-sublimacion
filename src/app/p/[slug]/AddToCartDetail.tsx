@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Product,
@@ -9,8 +9,26 @@ import {
   hasActiveInteriorOptions,
 } from "@/types";
 import { useCart } from "@/components/cart/CartContext";
+import { useShippingConfig } from "@/components/shipping/ShippingConfigContext";
 import { InteriorOptionsPicker } from "@/components/products/InteriorOptionsPicker";
-import { ShoppingBag, Check, Sparkles, Gift } from "lucide-react";
+import { ShoppingBag, Check, Sparkles, Gift, Truck, CalendarClock } from "lucide-react";
+
+function getEstimatedDispatchLabel(businessDays = 2): string {
+  const date = new Date();
+  let added = 0;
+  while (added < businessDays) {
+    date.setDate(date.getDate() + 1);
+    const day = date.getDay();
+    if (day !== 0 && day !== 6) {
+      added += 1;
+    }
+  }
+  return date.toLocaleDateString("es-UY", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+}
 
 interface AddToCartDetailProps {
   product: Product;
@@ -27,7 +45,13 @@ export function AddToCartDetail({
   const [added, setAdded] = useState(false);
   const [internalInterior, setInternalInterior] = useState<InteriorOption | null>(null);
   const [showInteriorError, setShowInteriorError] = useState(false);
+  const [estimatedDispatch, setEstimatedDispatch] = useState<string | null>(null);
   const { addToCart } = useCart();
+  const { shippingConfig } = useShippingConfig();
+
+  useEffect(() => {
+    setEstimatedDispatch(getEstimatedDispatchLabel(2));
+  }, []);
 
   const requiresInterior = hasActiveInteriorOptions(product);
   const activeInterior =
@@ -144,6 +168,44 @@ export function AddToCartDetail({
           </>
         )}
       </button>
+
+      {/* Ventana estimada de despacho y envío Correo Uruguayo */}
+      <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5 space-y-2 text-xs text-slate-700">
+        <div className="flex items-start gap-2">
+          <CalendarClock className="w-4 h-4 text-brand-600 flex-shrink-0 mt-0.5" />
+          <p className="leading-snug">
+            <span className="font-bold text-slate-900">Despacho estimado (48 hs hábiles):</span>{" "}
+            {estimatedDispatch ? (
+              <span>
+                si confirmás el pago hoy, sale aprox. el{" "}
+                <strong className="text-slate-900">{estimatedDispatch}</strong>.
+              </span>
+            ) : (
+              <span>dentro de 2 días hábiles tras confirmar el pago.</span>
+            )}
+          </p>
+        </div>
+        <div className="flex items-start gap-2">
+          <Truck className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+          <p className="leading-snug">
+            <strong className="text-slate-900">Correo Uruguayo:</strong> tarifa única{" "}
+            <strong className="text-slate-900">
+              $U {shippingConfig.correoFlatPrice.toLocaleString("es-UY")}
+            </strong>{" "}
+            (domicilio o agencia)
+            {shippingConfig.correoFreeShippingEnabled && (
+              <>
+                {" "}·{" "}
+                <strong className="text-emerald-700">
+                  GRATIS desde $U{" "}
+                  {shippingConfig.correoFreeShippingThreshold.toLocaleString("es-UY")}
+                </strong>
+              </>
+            )}
+            . También DAC, COTMI y retiro sin costo en San José.
+          </p>
+        </div>
+      </div>
 
       {/* Banner de Incentivo Mayorista B2B (Cross-selling) */}
       {showPromoKit && (

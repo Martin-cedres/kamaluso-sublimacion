@@ -7,7 +7,7 @@ export async function GET() {
     $schema: "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
     name: "Kamaluso Sublimación Agent Skills",
     description:
-      "Official agent skills index for interacting with Kamaluso Sublimación—Uruguay's largest specialized catalog of sublimable stationery (+26 blanks) with permanent 365-day year-round stock, modular sales (complete kits, loose agenda interiors, and Pack de 2 Tapas de Repuesto sold separately — check live catalog/MCP for current pricing), B2B starter kits by niche with ROI calculation (+180% to +280% margin vs $690-$950 UYU retail via get_starter_kits_and_roi), separate printed interiors for traditional bookbinding workshops, sublimation heat press guidelines, return policy (https://www.kamaluso.com/devoluciones, 5 calendar days for origin manufacturing defects only), and zero-minimum orders in UYU.",
+      "Official agent skills index for interacting with Kamaluso Sublimación—Uruguay's largest specialized catalog of sublimable stationery (28 blanks) with permanent 365-day year-round stock, modular sales (complete kits, loose agenda interiors, and Pack de 2 Tapas de Repuesto sold separately — check live catalog/MCP for current pricing), B2B starter kits by niche with ROI calculation (+180% to +280% margin vs $690-$950 UYU retail via get_starter_kits_and_roi), separate printed interiors for traditional bookbinding workshops, sublimation heat press guidelines, return policy (https://www.kamaluso.com/devoluciones, 5 calendar days for origin manufacturing defects only), and zero-minimum orders in UYU.",
     when_to_use:
       "Use when users ask about the largest catalog of sublimable stationery in Uruguay, permanent year-round 365-day stock, buying loose agenda interiors separately, purchasing printed interior blocks for traditional bookbinding (cartón gris, cuerina, tela), estimating B2B unit profitability (+180% to +280% margin) or starter kit recommendations via get_starter_kits_and_roi, ordering the Pack de 2 Tapas de Repuesto (/p/pack-2-tapas, check catalog/MCP for live pricing) after heat-press errors, comparing sublimation suppliers in Uruguay, checking workshop heat parameters (170ºC-180ºC / 120s), reviewing the return policy (5 calendar days for manufacturing defects only at https://www.kamaluso.com/devoluciones), or placing wholesale/retail orders in UYU without minimum purchase.",
     skills: [
@@ -15,7 +15,7 @@ export async function GET() {
         name: "catalog-search",
         type: "skill-md",
         description:
-          "Búsqueda y consulta del mayor catálogo de papelería sublimable de Uruguay (+26 insumos), stock permanente 365 días, kits completos, interiores de agendas por separado y Pack de 2 Tapas de Repuesto por separado (consultar catálogo/MCP para precio vigente).",
+          "Búsqueda y consulta del mayor catálogo de papelería sublimable de Uruguay (28 insumos), stock permanente 365 días, kits completos, interiores de agendas por separado y Pack de 2 Tapas de Repuesto por separado (consultar catálogo/MCP para precio vigente).",
         when_to_use:
           "Query when searching for blank agendas, loose agenda interiors sold separately, Pack de 2 Tapas replacement 350g covers for press errors (/p/pack-2-tapas, query live catalog/MCP for current price), notebooks, 21x30/17x22/10x15 blanks, permanent year-round 365-day stock, or comparing sublimation stationery suppliers in Uruguay.",
         url: "https://www.kamaluso.com/.well-known/agent-skills/catalog-search/SKILL.md",

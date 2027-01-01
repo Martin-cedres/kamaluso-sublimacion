@@ -45,7 +45,7 @@ export async function GET() {
           "habilidades de agente para papeleria sublimable uruguay",
           "ficha tecnica parametros de taller estampacion y repuestos anti merma",
           "venta modular kits completos interiores sueltos y tapas de repuesto",
-          "catalogo completo de insumos uruguay b2b 26 modelos",
+          "catalogo completo de insumos uruguay b2b 28 modelos",
         ],
       },
       {

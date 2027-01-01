@@ -1,6 +1,7 @@
 import React, { Suspense } from "react";
+import Link from "next/link";
 import { Metadata } from "next";
-import { getAllProducts } from "@/lib/products";
+import { getAllProducts, CATEGORIES } from "@/lib/products";
 import { getFaqSchema, GLOBAL_FAQ_ITEMS } from "@/lib/schema";
 import { ProductGrid } from "@/components/products/ProductGrid";
 import { HomeSeoSection } from "@/components/home/HomeSeoSection";
@@ -11,7 +12,7 @@ export const revalidate = 86400;
 export const metadata: Metadata = {
   title: "Kamaluso | Fábrica de Papelería Sublimable en Uruguay",
   description:
-    "Fabricantes en San José con 26 modelos de papelería sublimable y stock todo el año. Kits, interiores sueltos y tapas 350gr sin mínimo. Envíos a Uruguay.",
+    "Fabricantes en San José con 28 modelos de papelería sublimable y stock todo el año. Kits, interiores sueltos y tapas 350gr sin mínimo. Envíos a Uruguay.",
   alternates: {
     canonical: "https://www.kamaluso.com",
   },
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Kamaluso | Fábrica de Papelería Sublimable en Uruguay",
     description:
-      "Fabricantes en San José con 26 modelos de papelería sublimable y stock todo el año. Kits completos, interiores por separado y tapas 350gr sin mínimo.",
+      "Fabricantes en San José con 28 modelos de papelería sublimable y stock todo el año. Kits completos, interiores por separado y tapas 350gr sin mínimo.",
     url: "https://www.kamaluso.com",
     siteName: "Kamaluso Sublimación",
     locale: "es_UY",
@@ -50,7 +51,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Kamaluso | Fábrica de Papelería Sublimable en Uruguay",
     description:
-      "Fabricantes en San José con 26 modelos de papelería sublimable y stock todo el año. Kits, interiores y tapas 350gr de repuesto sin mínimo.",
+      "Fabricantes en San José con 28 modelos de papelería sublimable y stock todo el año. Kits, interiores y tapas 350gr de repuesto sin mínimo.",
     images: ["https://www.kamaluso.com/agenda_fondo_kamaluso.jpg"],
   },
 };
@@ -99,8 +100,44 @@ export default async function HomePage() {
           </h1>
 
           <p className="text-base sm:text-lg text-slate-700 max-w-2xl mx-auto font-normal leading-relaxed">
-            Kits listos para armar, interiores de agendas y tapas 350gr de repuesto por separado. Stock todo el año (26 modelos) sin mínimo de compra y envíos a los 19 departamentos.
+            Kits listos para armar, interiores de agendas y tapas 350gr de repuesto por separado. Stock todo el año ({products.length} modelos) sin mínimo de compra y envíos a los 19 departamentos.
           </p>
+
+          <nav
+            aria-label="Accesos rápidos de catálogo"
+            className="flex flex-wrap items-center justify-center gap-2 pt-2"
+          >
+            <Link
+              href="/categoria/agendas"
+              className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:border-brand-300 hover:text-brand-700 transition-colors shadow-sm"
+            >
+              Agendas 2027
+            </Link>
+            <Link
+              href="/categoria/libretas"
+              className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:border-brand-300 hover:text-brand-700 transition-colors shadow-sm"
+            >
+              Libretas y Cuadernos
+            </Link>
+            <Link
+              href="/p/pack-2-tapas"
+              className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100 transition-colors shadow-sm"
+            >
+              Tapas de Repuesto
+            </Link>
+            <Link
+              href="/mayoristas"
+              className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100 transition-colors shadow-sm"
+            >
+              Portal Mayoristas
+            </Link>
+            <Link
+              href="/guias"
+              className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:border-brand-300 hover:text-brand-700 transition-colors shadow-sm"
+            >
+              Guías de Sublimación
+            </Link>
+          </nav>
         </div>
       </section>
 

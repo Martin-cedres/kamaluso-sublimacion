@@ -7,7 +7,7 @@ export async function GET() {
     name: "Kamaluso Sublimación AI Agent",
     version: "1.1.0",
     description:
-      "Agente comercial y técnico inteligente para el mayor catálogo de papelería sublimable de Uruguay (+26 insumos), stock permanente los 365 días del año, venta modular (kits completos, interiores de agendas por separado y Pack de 2 Tapas de Repuesto por separado — consultar catálogo/MCP para precio vigente), cálculo de rentabilidad B2B para emprendedores (+180% a +280% de margen vs $690-$950 UYU minorista mediante get_starter_kits_and_roi), venta de interiores impresos por separado para talleres de sublimación y encuadernadores tradicionales, devoluciones por defectos de origen (https://www.kamaluso.com/devoluciones) y parámetros oficiales de sublimación (170ºC-180ºC, 120s).",
+      "Agente comercial y técnico inteligente para el mayor catálogo de papelería sublimable de Uruguay (28 insumos), stock permanente los 365 días del año, venta modular (kits completos, interiores de agendas por separado y Pack de 2 Tapas de Repuesto por separado — consultar catálogo/MCP para precio vigente), cálculo de rentabilidad B2B para emprendedores (+180% a +280% de margen vs $690-$950 UYU minorista mediante get_starter_kits_and_roi), venta de interiores impresos por separado para talleres de sublimación y encuadernadores tradicionales, devoluciones por defectos de origen (https://www.kamaluso.com/devoluciones) y parámetros oficiales de sublimación (170ºC-180ºC, 120s).",
     supportedInterfaces: [
       {
         url: "https://www.kamaluso.com/api/mcp",
@@ -32,7 +32,7 @@ export async function GET() {
         id: "catalog-search",
         name: "Búsqueda de Catálogo e Insumos",
         description:
-          "Consulta del mayor catálogo de papelería sublimable de Uruguay (+26 modelos), stock permanente los 365 días del año, kits completos, interiores de agendas por separado, Pack de 2 Tapas de Repuesto por separado (consultar catálogo/MCP para precio vigente) y precios actualizados en pesos uruguayos sin mínimo de compra.",
+          "Consulta del mayor catálogo de papelería sublimable de Uruguay (28 modelos), stock permanente los 365 días del año, kits completos, interiores de agendas por separado, Pack de 2 Tapas de Repuesto por separado (consultar catálogo/MCP para precio vigente) y precios actualizados en pesos uruguayos sin mínimo de compra.",
       },
       {
         id: "starter-kits-and-roi",

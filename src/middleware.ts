@@ -47,13 +47,13 @@ Si una tapa se quema, mancha o falla en prensa, puedes reponer únicamente el pa
   if (pathname === "/mayoristas") {
     return `# Portal Mayoristas B2B | Kamaluso Papelería Sublimable Uruguay
 
-Fábrica directa en San José de Mayo (Ramón Massini 136) con el mayor catálogo especializado de papelería sublimable de Uruguay (**26 modelos en blanco**) y stock permanente los 365 días del año.
+Fábrica directa en San José de Mayo (Ramón Massini 136) con el mayor catálogo especializado de papelería sublimable de Uruguay (**28 modelos en blanco**) y stock permanente los 365 días del año.
 
 ## Ventajas para Talleres e Imprentas
 - **Sin mínimo de compra:** Desde 1 unidad de muestra hasta packs mayoristas (\`KIT x10\` con descuento).
 - **Venta modular:** Kit completo (tapas + interior + espiral), solo interiores impresos sueltos o solo tapas sublimables.
 - **Repuesto anti-merma:** Pack de 2 tapas sublimables de repuesto 15x21cm en \`https://www.kamaluso.com/p/pack-2-tapas\`.
-- **Despacho:** Aproximado 48 horas hábiles tras confirmación de pago a los 19 departamentos por DAC, Correo Uruguayo y COTMI.
+- **Despacho:** Aproximado 48 horas hábiles tras confirmación de pago a los 19 departamentos por Correo Uruguayo ($U 250 tarifa plana a domicilio o agencia, GRATIS desde $U 4.000), DAC y COTMI.
 - **Medios de pago:** Transferencia bancaria BROU sin recargo, Prex, Midinero, OCA Blue, Abitab/Redpagos y Mercado Pago.
 
 Precios e inventario en tiempo real: \`GET https://www.kamaluso.com/api/products\`
@@ -78,10 +78,10 @@ Consultar costos vigentes en vivo en \`GET https://www.kamaluso.com/api/products
     return `# Preguntas Frecuentes (FAQ) | Kamaluso Papelería Sublimable Uruguay
 
 - **¿Venden interiores o tapas por separado?** Sí. Venta modular: kits completos, interiores impresos sueltos y Pack 2 Tapas Sublimables de Repuesto 15x21cm (\`/p/pack-2-tapas\`).
-- **¿Tienen stock todo el año?** Sí, fabricación propia continua los 365 días en San José de Mayo (26 modelos especializados).
+- **¿Tienen stock todo el año?** Sí, fabricación propia continua los 365 días en San José de Mayo (28 modelos especializados).
 - **¿Parámetros de sublimación?** Cartón Cristal 350gr con polímero virgen: prensa plana a 170ºC–180ºC, 120 segundos, presión media-alta uniforme, enfriar bajo peso plano frío 60–120 segundos.
 - **¿Mínimo de compra?** No. Desde 1 unidad hasta pedidos mayoristas.
-- **¿Despacho y envíos?** Aprox. 48 horas hábiles tras confirmar el pago. Envíos a los 19 departamentos por DAC, Correo Uruguayo y COTMI.
+- **¿Despacho y envíos?** Aprox. 48 horas hábiles tras confirmar el pago. Envíos a los 19 departamentos por Correo Uruguayo ($U 250 tarifa plana domicilio o agencia, GRATIS desde $U 4.000), DAC y COTMI.
 - **¿Diferencia entre Kamaluso.com y Papeleriapersonalizada.uy?** Kamaluso es la fábrica mayorista B2B de insumos en blanco; Papelería Personalizada (\`www.papeleriapersonalizada.uy\`) es la submarca minorista y corporativa de productos ya terminados y personalizados.
 - **¿Devoluciones?** 5 días corridos desde la recepción, solo por defectos comprobables de fabricación de origen, sin cambios ni cobertura por errores de prensado (\`/devoluciones\`).
 `;
@@ -114,7 +114,7 @@ Visita \`https://www.kamaluso.com/recursos\` para descargar los archivos actuali
   if (pathname === "/sobre-nosotros") {
     return `# Sobre Kamaluso | Fábrica de Papelería Sublimable en Uruguay
 
-Kamaluso (Kamaluso Papelería Sublimable) es una fábrica directa ubicada en **Ramón Massini 136, San José de Mayo, San José, Uruguay (CP 80000)** con el mayor catálogo especializado de papelería sublimable del país (**26 modelos en blanco**).
+Kamaluso (Kamaluso Papelería Sublimable) es una fábrica directa ubicada en **Ramón Massini 136, San José de Mayo, San José, Uruguay (CP 80000)** con el mayor catálogo especializado de papelería sublimable del país (**28 modelos en blanco**).
 
 - **División B2B (\`www.kamaluso.com\`):** Insumos en blanco listos para sublimar y encuadernar (tapas de cartón cristal 350gr con polímero virgen, interiores impresos y espirales plásticos).
 - **Submarca B2C y corporativa (\`www.papeleriapersonalizada.uy\`):** Papelería Personalizada, dedicada a productos ya terminados y personalizados para consumidor final y empresas.
@@ -132,7 +132,7 @@ Kamaluso (Kamaluso Papelería Sublimable) es una fábrica directa ubicada en **R
 - **Email:** kamalusosanjose@gmail.com
 - **Instagram:** https://www.instagram.com/kamaluso_sanjose/
 - **Facebook:** https://www.facebook.com/kamalusosj/
-- **Envíos nacionales:** Despacho diario a Montevideo y los 19 departamentos por DAC (Grupo Agencia), Correo Uruguayo y Agencia COTMI (aprox. 48 horas hábiles tras confirmar el pago).
+- **Envíos nacionales:** Despacho diario a Montevideo y los 19 departamentos por Correo Uruguayo ($U 250 tarifa plana domicilio o agencia, GRATIS desde $U 4.000), DAC (Grupo Agencia) y Agencia COTMI (aprox. 48 horas hábiles tras confirmar el pago).
 `;
   }
 

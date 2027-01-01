@@ -231,7 +231,7 @@
   },
   {
     "source": "/p/control-de-embarazo-sublimable",
-    "destination": "/categoria/especiales",
+    "destination": "/p/control-de-embarazo",
     "permanent": true
   },
   {
@@ -302,6 +302,31 @@
   {
     "source": "/.well-known/agent-skills/auth-md/SKILL.md",
     "destination": "/auth.md",
+    "permanent": true
+  },
+  {
+    "source": "/p/agenda-perpetua-docente-primaria-sublimable",
+    "destination": "/p/agenda-profesor-perpetua",
+    "permanent": true
+  },
+  {
+    "source": "/p/planner-infantil-semanal-sublimable",
+    "destination": "/p/planner-verde",
+    "permanent": true
+  },
+  {
+    "source": "/terminos-y-condiciones",
+    "destination": "/devoluciones",
+    "permanent": true
+  },
+  {
+    "source": "/p/diarioembarazo",
+    "destination": "/p/control-de-embarazo",
+    "permanent": true
+  },
+  {
+    "source": "/p/agenda-perpetua-gatitos",
+    "destination": "/categoria/agendas",
     "permanent": true
   }
 ]

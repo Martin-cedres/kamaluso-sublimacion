@@ -23,7 +23,7 @@ const CATEGORY_SEO: Record<
     metaDescription:
       "Agendas sublimables 2027 y perpetuas directas de fábrica en San José con stock todo el año. Kits, interiores por separado y tapas 350gr de repuesto. Envíos.",
     intro:
-      "Somos fabricantes directos en San José con stock todo el año sin depender de importadores. El mayor catálogo de agendas sublimables de Uruguay (26 modelos especializados): Agendas 2027 con año y perpetuas con tapas de cartulina cristal sublimable de 350gr, tapas de repuesto e interiores por separado para no perder ninguna agenda. Despacho en 48 horas hábiles a Montevideo y todo el país.",
+      "Somos fabricantes directos en San José con stock todo el año sin depender de importadores. El mayor catálogo de agendas sublimables de Uruguay (28 modelos especializados): Agendas 2027 con año y perpetuas con tapas de cartulina cristal sublimable de 350gr, tapas de repuesto e interiores por separado para no perder ninguna agenda. Despacho en 48 horas hábiles a Montevideo y todo el país.",
   },
   libretas: {
     h1: "Libretas y Cuadernos Sublimables en Uruguay (A5, 17x22 y A4)",
@@ -31,7 +31,7 @@ const CATEGORY_SEO: Record<
     metaDescription:
       "Libretas, cuadernos y cuadernolas 21x30 para sublimar en Uruguay con stock todo el año. Tapas 350gr, kits o repuestos directos en San José. Sin mínimo.",
     intro:
-      "Insumos de libretas, cuadernos y cuadernolas 21x30 para sublimación fabricados en San José de Mayo con stock continuo los 365 días del año. Parte del mayor catálogo del país (26 modelos) con venta modular en kits completos, interiores o tapas de repuesto 15x21cm por separado sin mínimo de compra.",
+      "Insumos de libretas, cuadernos y cuadernolas 21x30 para sublimación fabricados en San José de Mayo con stock continuo los 365 días del año. Parte del mayor catálogo del país (28 modelos) con venta modular en kits completos, interiores o tapas de repuesto 15x21cm por separado sin mínimo de compra.",
   },
   "blocks-planners": {
     h1: "Blocks 10x15 y Planners Sublimables en Uruguay",
@@ -39,7 +39,7 @@ const CATEGORY_SEO: Record<
     metaDescription:
       "Blocks 10x15 y planners sublimables en Uruguay con stock todo el año. Tapas 350gr con polímero virgen y espiral directos en San José. Sin mínimo.",
     intro:
-      "Organizadores perpetuos, planners semanales y blocks anotadores 10x15cm dentro del mayor catálogo sublimable de Uruguay (26 modelos) con stock disponible los 365 días del año. Ideales para souvenirs, regalos empresariales y talleres sin mínimo de compra.",
+      "Organizadores perpetuos, planners semanales y blocks anotadores 10x15cm dentro del mayor catálogo sublimable de Uruguay (28 modelos) con stock disponible los 365 días del año. Ideales para souvenirs, regalos empresariales y talleres sin mínimo de compra.",
   },
   especiales: {
     h1: "Insumos Especiales, Tapas de Repuesto y Cartulina Sublimable 350gr",
@@ -61,9 +61,9 @@ const CATEGORY_SEO: Record<
     h1: "Kits Mayoristas de Papelería Sublimable en Uruguay",
     title: "Kits Mayoristas Papelería Sublimable | Kamaluso",
     metaDescription:
-      "Kits mayoristas de papelería sublimable en Uruguay con stock todo el año. 26 modelos directos de fábrica en San José sin mínimo. Envíos a todo el país.",
+      "Kits mayoristas de papelería sublimable en Uruguay con stock todo el año. 28 modelos directos de fábrica en San José sin mínimo. Envíos a todo el país.",
     intro:
-      "Packs y promociones por volumen en agendas y cuadernos con descuento directo en San José de Mayo. Accede al mayor catálogo de papelería sublimable de Uruguay (26 modelos) con stock los 365 días, interiores por separado y respaldo de tapas de repuesto.",
+      "Packs y promociones por volumen en agendas y cuadernos con descuento directo en San José de Mayo. Accede al mayor catálogo de papelería sublimable de Uruguay (28 modelos) con stock los 365 días, interiores por separado y respaldo de tapas de repuesto.",
   },
 };
 
@@ -94,6 +94,20 @@ export async function generateMetadata({
 
   const allProducts = await getAllProducts();
   const categoryProducts = allProducts.filter((p) => p.category === slug);
+  const inStockPrices = categoryProducts
+    .filter((p) => p.inStock && typeof p.price === "number" && p.price > 0)
+    .map((p) => p.price);
+  const minPrice = inStockPrices.length > 0 ? Math.min(...inStockPrices) : null;
+  const baseTitle = seoData.title.replace(/\s*\|\s*Kamaluso.*$/, "");
+  const titleWithPrice =
+    minPrice !== null ? `${baseTitle} desde $U ${minPrice} | Kamaluso` : seoData.title;
+  const optimizedTitle =
+    titleWithPrice.length <= 60 ? titleWithPrice : seoData.title;
+  const optimizedDescription =
+    minPrice !== null
+      ? `${seoData.metaDescription.replace(/\s*\|\s*Desde.*$/i, "").replace(/\.$/, "")}. Desde $U ${minPrice}.`
+          .slice(0, 160)
+      : seoData.metaDescription;
   const catProduct = categoryProducts.find((p) => p.images && p.images.length > 0);
   const rawCatImg = catProduct && catProduct.images[0] ? catProduct.images[0] : "/agenda_fondo_kamaluso.jpg";
   const catImageUrl = rawCatImg.startsWith("http")
@@ -101,8 +115,8 @@ export async function generateMetadata({
     : `https://www.kamaluso.com${rawCatImg.startsWith("/") ? rawCatImg : `/${rawCatImg}`}`;
 
   return {
-    title: seoData.title,
-    description: seoData.metaDescription,
+    title: optimizedTitle,
+    description: optimizedDescription,
     ...(categoryProducts.length === 0
       ? { robots: { index: false, follow: true } }
       : {}),
@@ -117,8 +131,8 @@ export async function generateMetadata({
       "tapas 350gr sublimacion",
     ],
     openGraph: {
-      title: seoData.title,
-      description: seoData.metaDescription,
+      title: optimizedTitle,
+      description: optimizedDescription,
       url: canonicalUrl,
       siteName: "Kamaluso Sublimación",
       locale: "es_UY",
@@ -134,8 +148,8 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: seoData.title,
-      description: seoData.metaDescription,
+      title: optimizedTitle,
+      description: optimizedDescription,
       images: [catImageUrl],
     },
   };
@@ -269,7 +283,7 @@ export default async function CategoryPage({
                 Guía de Agendas Sublimables en Uruguay: Modelos, Tapas e Interiores
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                En <strong>Kamaluso</strong> somos fabricantes directos en San José de Mayo con <strong>el mayor catálogo de papelería sublimable de Uruguay (26 modelos especializados)</strong> y <strong>stock todo el año sin depender de importadores</strong>. Contamos con <strong>Agendas 2027 con año</strong> fechadas y agendas perpetuas: podés llevar kits completos (hojas interiores temáticas, tapas rígidas de <strong>cartulina cristal sublimable de 350gr</strong> —ideal frente a alternativas de tela importadas— y espirales plásticos), pedir <strong>interiores de agendas impresos por separado para encuadernar</strong> (ideales para talleres de encuadernación artesanal o comercial que encuadernan en cartón gris laminado, cuerina o tela) o sumar el{" "}
+                En <strong>Kamaluso</strong> somos fabricantes directos en San José de Mayo con <strong>el mayor catálogo de papelería sublimable de Uruguay (28 modelos especializados)</strong> y <strong>stock todo el año sin depender de importadores</strong>. Contamos con <strong>Agendas 2027 con año</strong> fechadas y agendas perpetuas: podés llevar kits completos (hojas interiores temáticas, tapas rígidas de <strong>cartulina cristal sublimable de 350gr</strong> —ideal frente a alternativas de tela importadas— y espirales plásticos), pedir <strong>interiores de agendas impresos por separado para encuadernar</strong> (ideales para talleres de encuadernación artesanal o comercial que encuadernan en cartón gris laminado, cuerina o tela) o sumar el{" "}
                 <Link href="/p/pack-2-tapas" className="font-bold text-brand-700 underline decoration-brand-300 hover:text-brand-800">
                   Pack de 2 Tapas de Repuesto por separado
                 </Link>{" "}
@@ -293,7 +307,7 @@ export default async function CategoryPage({
                   <tbody className="divide-y divide-slate-200/60 text-slate-700">
                     <tr>
                       <td className="py-2.5 px-3 font-semibold text-slate-900">Disponibilidad y Catálogo</td>
-                      <td className="py-2.5 px-3 font-semibold text-emerald-700">Agendas 2027 con año y perpetuas • Fabricación directa todo el año • 26 modelos</td>
+                      <td className="py-2.5 px-3 font-semibold text-emerald-700">Agendas 2027 con año y perpetuas • Fabricación directa todo el año • 28 modelos</td>
                     </tr>
                     <tr>
                       <td className="py-2.5 px-3 font-semibold text-slate-900">Modalidad y Repuestos</td>
@@ -370,7 +384,7 @@ export default async function CategoryPage({
               Cuadernos y Libretas Sublimables en Uruguay (Formato A5 y Cuadernolas 21x30)
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Nuestra línea de <strong>cuadernos y libretas para sublimar</strong> forma parte del mayor catálogo especializado de Uruguay (26 modelos) con <strong>stock continuo los 365 días del año</strong> desde nuestro taller en San José de Mayo. Disponible en kits completos listos para armar, interiores por separado y tapas de repuesto 15x21cm para talleres y papelería corporativa sin mínimo de compra.
+              Nuestra línea de <strong>cuadernos y libretas para sublimar</strong> forma parte del mayor catálogo especializado de Uruguay (28 modelos) con <strong>stock continuo los 365 días del año</strong> desde nuestro taller en San José de Mayo. Disponible en kits completos listos para armar, interiores por separado y tapas de repuesto 15x21cm para talleres y papelería corporativa sin mínimo de compra.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-xs">
               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 space-y-1.5">
@@ -399,7 +413,7 @@ export default async function CategoryPage({
               Blocks de Notas 10x15 y Planners Sublimables para Escritorio
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Los <strong>blocks y planners sublimables</strong> integran nuestro catálogo de 26 modelos especializados con <strong>stock disponible los 365 días del año</strong> en San José de Mayo. Permiten producir souvenirs y organizadores por decenas sin quiebres de stock en eventos ni mínimos de compra, ofreciendo kits completos e insumos modulares.
+              Los <strong>blocks y planners sublimables</strong> integran nuestro catálogo de 28 modelos especializados con <strong>stock disponible los 365 días del año</strong> en San José de Mayo. Permiten producir souvenirs y organizadores por decenas sin quiebres de stock en eventos ni mínimos de compra, ofreciendo kits completos e insumos modulares.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-xs">
               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 space-y-1.5">
@@ -424,7 +438,7 @@ export default async function CategoryPage({
               Kits Mayoristas de Papelería Sublimable con Descuento y Stock 365 Días
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Nuestros <strong>kits por volumen</strong> están pensados para optimizar el margen del taller o revendedor. Accedés al mayor catálogo especializado de Uruguay (26 modelos) con <strong>stock continuo todo el año</strong> como fabricantes directos en San José de Mayo, y la tranquilidad de poder sumar{" "}
+              Nuestros <strong>kits por volumen</strong> están pensados para optimizar el margen del taller o revendedor. Accedés al mayor catálogo especializado de Uruguay (28 modelos) con <strong>stock continuo todo el año</strong> como fabricantes directos en San José de Mayo, y la tranquilidad de poder sumar{" "}
               <Link href="/p/pack-2-tapas" className="font-bold text-brand-700 underline decoration-brand-300">
                 tapas sublimables de repuesto por separado
               </Link>{" "}
@@ -442,7 +456,7 @@ export default async function CategoryPage({
               Insumos Especiales, Cartulina A4 y Tapas Sublimables de Repuesto en Uruguay
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              En Kamaluso somos fabricantes todo el año en San José de Mayo (stock los 365 días dentro de nuestro catálogo de 26 modelos) con soluciones clave para que tu taller nunca se detenga ni desperdicie mercadería: cartulina sublimable A4 de 350gr, recetarios temáticos, interiores sueltos y repuestos de tapas perforadas 15x21cm.
+              En Kamaluso somos fabricantes todo el año en San José de Mayo (stock los 365 días dentro de nuestro catálogo de 28 modelos) con soluciones clave para que tu taller nunca se detenga ni desperdicie mercadería: cartulina sublimable A4 de 350gr, recetarios temáticos, interiores sueltos y repuestos de tapas perforadas 15x21cm.
             </p>
             <div className="p-4 bg-brand-50/80 rounded-2xl border border-brand-200 text-xs sm:text-sm text-slate-800 leading-relaxed">
               💡 <strong>¿Se quemó o movió una tapa al estampar?</strong> En esta categoría encontrás el{" "}
@@ -460,7 +474,7 @@ export default async function CategoryPage({
               Insumos de Papelería Sublimable en San José de Mayo, Uruguay
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              En Kamaluso actualizamos constantemente nuestro catálogo (26 modelos especializados con stock todo el año) con lotes promocionales y promociones por liquidación de temporada. Envíos ágiles a los 19 departamentos sin mínimo de compra.
+              En Kamaluso actualizamos constantemente nuestro catálogo (28 modelos especializados con stock todo el año) con lotes promocionales y promociones por liquidación de temporada. Envíos ágiles a los 19 departamentos sin mínimo de compra.
             </p>
           </div>
         )}

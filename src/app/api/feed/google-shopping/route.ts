@@ -1,11 +1,34 @@
 import { NextResponse } from "next/server";
 import { getAllProducts } from "@/lib/products";
+import { getServerShippingConfig } from "@/lib/shipping-config-server";
 import type { Product } from "@/types";
 
 export const dynamic = "force-dynamic";
 
-const GOOGLE_FEED_DESCRIPTION_SUFFIX =
-  " | Fabricantes directos con 26 modelos de papelería sublimable de Uruguay y stock todo el año. Venta de kit completo, interiores por separado o tapas de repuesto sin mínimo de compra.";
+// Slugs que poseen imagen limpia sin marcas de agua/logos en public/products/feed/<slug>.webp
+const CLEAN_FEED_IMAGE_SLUGS = new Set<string>([
+  "semanal-vertical-comun",
+  "control-de-embarazo",
+  "agenda-perpetua",
+  "agenda-1-dia-a-la-vista",
+  "marcador-sublimable-x10",
+  "block-sublimable-10x15cm-sin-renglones",
+  "calendario-sublimable-x-20",
+  "citas-juntos-100",
+  "recetario-color",
+  "semanal-sh-horizontal",
+  "semanal-vertical-flor",
+  "semanal-horizontal-flor",
+  "recetario-negro",
+  "pack-2-tapas",
+  "planner-verde",
+  "block-sublimable-10x15cm-con-renglones",
+  "manicurista-perpetua",
+]);
+
+function buildFeedDescriptionSuffix(totalModels: number): string {
+  return ` | Fabricantes directos con ${totalModels} modelos de papelería sublimable de Uruguay y stock todo el año. Venta de kit completo, interiores por separado o tapas de repuesto sin mínimo de compra.`;
+}
 
 function escapeXml(unsafe: string): string {
   return unsafe
@@ -151,24 +174,21 @@ function buildSeoProductTitle(product: Product): string {
     : `${baseName} Sublimable - Kamaluso`;
 }
 
-function buildSeoProductDescription(product: Product): string {
+function buildSeoProductDescription(product: Product, suffix: string): string {
   const rawBase = (product.description || product.name)
     .replace(/\s+/g, " ")
     .replace(/\]\]>/g, "]] >")
     .trim();
 
   const maxTotalLength = 1000;
-  const maxBaseLength = maxTotalLength - GOOGLE_FEED_DESCRIPTION_SUFFIX.length;
+  const maxBaseLength = maxTotalLength - suffix.length;
 
   const trimmedBase =
     rawBase.length > maxBaseLength
       ? `${rawBase.slice(0, Math.max(0, maxBaseLength - 3)).trimEnd()}...`
       : rawBase;
 
-  return escapeCdata(`${trimmedBase}${GOOGLE_FEED_DESCRIPTION_SUFFIX}`).slice(
-    0,
-    maxTotalLength
-  );
+  return escapeCdata(`${trimmedBase}${suffix}`).slice(0, maxTotalLength);
 }
 
 function resolveGoogleProductCategory(product: Product): string {
@@ -214,8 +234,12 @@ function resolveMultipackCount(product: Product): number | null {
 }
 
 export async function GET() {
-  const products = await getAllProducts();
+  const [products, shippingConfig] = await Promise.all([
+    getAllProducts(),
+    getServerShippingConfig(),
+  ]);
   const baseUrl = "https://www.kamaluso.com";
+  const feedDescriptionSuffix = buildFeedDescriptionSuffix(products.length);
 
   const itemsXml = products
     .map((product: Product) => {
@@ -225,23 +249,36 @@ export async function GET() {
           ? img
           : `${baseUrl}${img.startsWith("/") ? img : `/${img}`}`;
 
-      const rawImages = (product.images || []).filter(Boolean);
-      const primaryImage =
-        rawImages.length > 0
-          ? resolveImgUrl(rawImages[0])
-          : `${baseUrl}/agenda_fondo_kamaluso.jpg`;
+      const hasCleanFeedImage = CLEAN_FEED_IMAGE_SLUGS.has(product.slug);
 
-      const additionalImagesXml = rawImages
-        .slice(1, 11)
-        .map(
-          (img) =>
-            `      <g:additional_image_link>${escapeXml(resolveImgUrl(img))}</g:additional_image_link>`
-        )
-        .join("\n");
+      const rawImages = (product.images || []).filter(Boolean);
+      const primaryImage = hasCleanFeedImage
+        ? `${baseUrl}/products/feed/${product.slug}.webp`
+        : rawImages.length > 0
+        ? resolveImgUrl(rawImages[0])
+        : `${baseUrl}/agenda_fondo_kamaluso.jpg`;
+
+      // Si usamos imagen limpia de feed para evitar "Promotional overlay on image",
+      // omitimos additional_image_link con posibles marcas de agua / logos "K".
+      const additionalImagesXml = hasCleanFeedImage
+        ? ""
+        : rawImages
+            .slice(1, 11)
+            .map(
+              (img) =>
+                `      <g:additional_image_link>${escapeXml(resolveImgUrl(img))}</g:additional_image_link>`
+            )
+            .join("\n");
+
+      const shippingPrice =
+        shippingConfig.correoFreeShippingEnabled &&
+        product.price >= shippingConfig.correoFreeShippingThreshold
+          ? 0
+          : shippingConfig.correoFlatPrice;
 
       const availability = product.inStock ? "in_stock" : "out_of_stock";
       const seoTitle = escapeCdata(buildSeoProductTitle(product));
-      const seoDescription = buildSeoProductDescription(product);
+      const seoDescription = buildSeoProductDescription(product, feedDescriptionSuffix);
       const safeProductType = escapeCdata(`Papelería Sublimable > ${product.category}`);
       const googleCategory = resolveGoogleProductCategory(product);
       const measure = detectProductMeasure(`${product.name} ${product.description || ""}`);
@@ -284,8 +321,8 @@ ${multipack ? `      <g:multipack>${multipack}</g:multipack>\n` : ""}      <g:cu
       <g:custom_label_1>B2B-Sublimacion</g:custom_label_1>
       <g:shipping>
         <g:country>UY</g:country>
-        <g:service>Agencia DAC / Correo Uruguayo / COTMI</g:service>
-        <g:price>200.00 UYU</g:price>
+        <g:service>Correo Uruguayo (Domicilio o Agencia)</g:service>
+        <g:price>${shippingPrice.toFixed(2)} UYU</g:price>
       </g:shipping>
     </item>`;
     })

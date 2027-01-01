@@ -4,6 +4,7 @@ import { Metadata } from "next";
 import { Truck, ShieldCheck, CreditCard, ShoppingBag, ArrowRight, CheckCircle2, Percent, Sparkles, Building2 } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { getAllProducts } from "@/lib/products";
+import { getServerShippingConfig } from "@/lib/shipping-config-server";
 import { Product } from "@/types";
 
 export const revalidate = 86400;
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Mayoristas Papelería Sublimable Uruguay | Kamaluso",
     description:
-      "Insumos sublimables por mayor en Uruguay: 26 modelos con stock todo el año, kits, interiores por separado y tapas 350gr sin mínimo. Envíos por DAC, Correo y COTMI.",
+      "Insumos sublimables por mayor en Uruguay: 28 modelos con stock todo el año, kits, interiores por separado y tapas 350gr sin mínimo. Correo Uruguayo $U 250 (gratis desde $U 4.000), DAC y COTMI.",
     url: "https://www.kamaluso.com/mayoristas",
     siteName: "Kamaluso Sublimación",
     locale: "es_UY",
@@ -45,7 +46,10 @@ const WHATSAPP_MAYORISTA_LINK =
   "https://wa.me/59898615074?text=Hola%20Martín,%20vengo%20del%20portal%20Mayorista%20de%20Kamaluso%20y%20quiero%20consultar%20por%20un%20pedido%20por%20volumen.";
 
 export default async function MayoristasPage() {
-  const products = await getAllProducts();
+  const [products, shippingConfig] = await Promise.all([
+    getAllProducts(),
+    getServerShippingConfig(),
+  ]);
   const productMap = new Map<string, Product>();
   products.forEach((p) => {
     if (p && p.slug) productMap.set(p.slug, p);
@@ -100,7 +104,7 @@ export default async function MayoristasPage() {
           Insumos de Papelería Sublimable al Por Mayor en Uruguay
         </h1>
         <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
-          Somos fabricantes directos en San José de Mayo con <strong>el mayor catálogo de papelería sublimable de Uruguay (26 modelos)</strong> y <strong>stock continuo los 365 días del año</strong>. Abastecemos a talleres y revendedores con kits completos, interiores de agendas por separado y tapas de 350gr con repuestos sueltos por separado sin mínimo de compra.
+          Somos fabricantes directos en San José de Mayo con <strong>el mayor catálogo de papelería sublimable de Uruguay ({products.length} modelos)</strong> y <strong>stock continuo los 365 días del año</strong>. Abastecemos a talleres y revendedores con kits completos, interiores de agendas por separado y tapas de 350gr con repuestos sueltos por separado sin mínimo de compra.
         </p>
       </div>
 
@@ -125,7 +129,7 @@ export default async function MayoristasPage() {
             <tbody className="divide-y divide-slate-100 text-slate-700">
               <tr>
                 <td className="py-3 px-4 font-bold text-slate-900">Catálogo y especialización</td>
-                <td className="py-3 px-4 font-semibold text-slate-900">El mayor catálogo de papelería sublimable en Uruguay (26 modelos)</td>
+                <td className="py-3 px-4 font-semibold text-slate-900">El mayor catálogo de papelería sublimable en Uruguay ({products.length} modelos)</td>
               </tr>
               <tr>
                 <td className="py-3 px-4 font-bold text-slate-900">Disponibilidad anual</td>
@@ -161,7 +165,7 @@ export default async function MayoristasPage() {
               </tr>
               <tr>
                 <td className="py-3 px-4 font-bold text-slate-900">Envíos y logística</td>
-                <td className="py-3 px-4 font-semibold text-slate-900">DAC, Correo Uruguayo y COTMI a Montevideo y los 19 departamentos (San José de Mayo)</td>
+                <td className="py-3 px-4 font-semibold text-slate-900">Correo Uruguayo ($U {shippingConfig.correoFlatPrice} tarifa plana domicilio o agencia{shippingConfig.correoFreeShippingEnabled ? ` · GRATIS desde $U ${shippingConfig.correoFreeShippingThreshold.toLocaleString("es-UY")}` : ""}), DAC y COTMI a Montevideo y los 19 departamentos</td>
               </tr>
             </tbody>
           </table>
@@ -184,7 +188,7 @@ export default async function MayoristasPage() {
           <div className="w-12 h-12 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center font-bold">
             <Truck className="w-6 h-6 text-brand-600" />
           </div>
-          <h3 className="font-extrabold text-lg text-slate-900">Mayor Catálogo (26 Modelos)</h3>
+          <h3 className="font-extrabold text-lg text-slate-900">Mayor Catálogo ({products.length} Modelos)</h3>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
             El surtido más completo de Uruguay en agendas, libretas, planners y recetarios con despachos ágiles (~48h) vía DAC, Correo Uruguayo y COTMI.
           </p>
@@ -228,7 +232,7 @@ export default async function MayoristasPage() {
               <tr>
                 <td className="py-3.5 px-4 font-bold text-slate-900">Especialización y Catálogo</td>
                 <td className="py-3.5 px-4 font-semibold text-emerald-800 bg-emerald-50/40">
-                  El mayor catálogo del Uruguay con 26 modelos especializados
+                  El mayor catálogo del Uruguay con {products.length} modelos especializados
                 </td>
                 <td className="py-3.5 px-4 text-slate-600">
                   1 o 2 modelos genéricos dentro de un rubro multipropósito

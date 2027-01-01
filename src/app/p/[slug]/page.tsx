@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllProducts, getProductBySlug } from "@/lib/products";
+import { getServerShippingConfig } from "@/lib/shipping-config-server";
 import { ChevronRight, ArrowLeft, ShieldCheck, Truck, PackageCheck, HelpCircle, ExternalLink } from "lucide-react";
 import { ProductDetailShowcase } from "./ProductDetailShowcase";
 import { Product } from "@/types";
@@ -125,8 +126,12 @@ export async function generateMetadata({
     ? rawImage
     : `https://www.kamaluso.com${rawImage.startsWith("/") ? rawImage : `/${rawImage}`}`;
 
+  const priceSuffix = ` ($U ${product.price})`;
+  const titleWithPrice = `${displayName}${priceSuffix} | Kamaluso`;
   const seoTitle =
-    displayName.length > 43
+    titleWithPrice.length <= 60
+      ? titleWithPrice
+      : displayName.length > 43
       ? `${displayName} | Kamaluso`
       : `${displayName} | Kamaluso Uruguay`;
 
@@ -183,6 +188,13 @@ export default async function ProductDetailPage({
     notFound();
   }
 
+  const shippingConfig = await getServerShippingConfig();
+  const shippingRateValue =
+    shippingConfig.correoFreeShippingEnabled &&
+    product.price >= shippingConfig.correoFreeShippingThreshold
+      ? "0"
+      : String(shippingConfig.correoFlatPrice);
+
   const displayName = getProductDisplayName(product);
   const productUrl = `https://www.kamaluso.com/p/${product.slug}`;
   const productDesc = getProductMetaDescription(product);
@@ -235,14 +247,10 @@ export default async function ProductDetailPage({
     manufacturer: {
       "@id": "https://www.kamaluso.com/#organization",
     },
-    audience: {
-      "@type": "BusinessAudience",
-      audienceType: "Talleres de sublimación, imprentas, encuadernadores y emprendedores",
-    },
     ...(isPack2Tapas
       ? {
           isSparePartFor: {
-            "@type": "Product",
+            "@type": "Thing",
             name: "Agendas, Libretas y Recetarios Sublimables 15x21cm (A5) Kamaluso",
             url: "https://www.kamaluso.com/categoria/agendas",
           },
@@ -251,7 +259,7 @@ export default async function ProductDetailPage({
     ...(is15x21Kit
       ? {
           isRelatedTo: {
-            "@type": "Product",
+            "@type": "Thing",
             name: "Pack 2 Tapas Sublimables de Repuesto 15x21cm (350gr)",
             url: "https://www.kamaluso.com/p/pack-2-tapas",
           },
@@ -287,7 +295,7 @@ export default async function ProductDetailPage({
         "@type": "OfferShippingDetails",
         shippingRate: {
           "@type": "MonetaryAmount",
-          value: "200",
+          value: shippingRateValue,
           currency: "UYU",
         },
         shippingDestination: {

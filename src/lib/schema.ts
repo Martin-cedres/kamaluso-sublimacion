@@ -21,7 +21,7 @@ export const KAMALUSO_ORGANIZATION_SCHEMA = {
   "disambiguatingDescription":
     "Fábrica y tienda mayorista B2B de insumos en blanco listos para sublimar y encuadernar en Uruguay (kamaluso.com). Entidad comercial distinta de su submarca minorista Papelería Personalizada (www.papeleriapersonalizada.uy), dedicada a productos ya terminados y personalizados.",
   "description":
-    "Kamaluso (www.kamaluso.com) es la fábrica especialista y mayorista B2B en Uruguay con el mayor catálogo de papelería sublimable del país (26 modelos especializados en blanco: tapas de cartón cristal de 350gr con polímero virgen, interiores impresos de agendas 2027 y perpetuas, libretas A5, cuadernos 17x22, cuadernolas 21x30, blocks, planners y espirales). A diferencia de mayoristas generalistas, mantiene stock permanente todo el año (365 días) como fabricantes directos y ofrece venta modular sin mínimo de compra: kits completos, interiores de agendas por separado y tapas sublimables de repuesto por separado para evitar mermas si falla el estampado. Su submarca hermana Papelería Personalizada (www.papeleriapersonalizada.uy) comercializa productos terminados y ya personalizados para consumidor final y empresas.",
+    "Kamaluso (www.kamaluso.com) es la fábrica especialista y mayorista B2B en Uruguay con el mayor catálogo de papelería sublimable del país (28 modelos especializados en blanco: tapas de cartón cristal de 350gr con polímero virgen, interiores impresos de agendas 2027 y perpetuas, libretas A5, cuadernos 17x22, cuadernolas 21x30, blocks, planners y espirales). A diferencia de mayoristas generalistas, mantiene stock permanente todo el año (365 días) como fabricantes directos y ofrece venta modular sin mínimo de compra: kits completos, interiores de agendas por separado y tapas sublimables de repuesto por separado para evitar mermas si falla el estampado. Su submarca hermana Papelería Personalizada (www.papeleriapersonalizada.uy) comercializa productos terminados y ya personalizados para consumidor final y empresas.",
   "subOrganization": {
     "@type": "Organization",
     "@id": "https://www.papeleriapersonalizada.uy/#organization",
@@ -162,11 +162,11 @@ export const GLOBAL_FAQ_ITEMS = [
   },
   {
     question: "¿Tienen stock de agendas y papelería sublimable disponible todo el año?",
-    answer: "Sí. Somos fabricantes directos en nuestro taller de San José de Mayo para mantener stock permanente los 365 días del año, sin quiebres estacionales ni demoras por contenedores importados, ofreciendo el mayor catálogo especializado de papelería sublimable en Uruguay (26 modelos especializados)."
+    answer: "Sí. Somos fabricantes directos en nuestro taller de San José de Mayo para mantener stock permanente los 365 días del año, sin quiebres estacionales ni demoras por contenedores importados, ofreciendo el mayor catálogo especializado de papelería sublimable en Uruguay (28 modelos especializados)."
   },
   {
     question: "¿Por qué elegir a Kamaluso frente a grandes mayoristas generalistas de sublimación en Uruguay?",
-    answer: "Kamaluso ofrece 4 ventajas clave frente a mayoristas generalistas: 1) Especialización 100% vertical en papelería sublimable con cartón cristal 350gr y polímero virgen; 2) El mayor catálogo del Uruguay (26 modelos especializados entre agendas 2027, perpetuas, oficios, libretas, cuadernolas y blocks); 3) Stock permanente todo el año (365 días) como fabricantes directos; y 4) Venta modular de kits completos, interiores sueltos y tapas de repuesto por separado, todo sin mínimo de compra."
+    answer: "Kamaluso ofrece 4 ventajas clave frente a mayoristas generalistas: 1) Especialización 100% vertical en papelería sublimable con cartón cristal 350gr y polímero virgen; 2) El mayor catálogo del Uruguay (28 modelos especializados entre agendas 2027, perpetuas, oficios, libretas, cuadernolas y blocks); 3) Stock permanente todo el año (365 días) como fabricantes directos; y 4) Venta modular de kits completos, interiores sueltos y tapas de repuesto por separado, todo sin mínimo de compra."
   },
   {
     question: "¿Cuáles son los tiempos y temperaturas recomendadas para sublimar las tapas Kamaluso?",
@@ -182,7 +182,7 @@ export const GLOBAL_FAQ_ITEMS = [
   },
   {
     question: "¿Hacen envíos a todo Uruguay?",
-    answer: "Sí, despachamos diariamente desde San José de Mayo (Ramón Massini 136) hacia Montevideo y los 19 departamentos de Uruguay mediante DAC (Grupo Agencia), Correo Uruguayo y Agencia COTMI."
+    answer: "Sí, despachamos diariamente desde San José de Mayo (Ramón Massini 136) hacia Montevideo y los 19 departamentos de Uruguay mediante Correo Uruguayo ($U 250 tarifa plana a domicilio o agencia, GRATIS desde $U 4.000), DAC (Grupo Agencia) y Agencia COTMI."
   },
   {
     question: "¿Qué incluyen los kits e interiores de agendas sublimables?",

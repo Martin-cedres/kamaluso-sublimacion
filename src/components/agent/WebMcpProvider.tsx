@@ -101,7 +101,7 @@ export function WebMcpProvider() {
             medios_pago: ["BROU", "Prex", "OCA Blue", "Midinero", "Abitab", "Redpagos", "Mercado Pago"],
             tiempo_despacho: "48 horas hábiles",
             especializacion: "Única fábrica en Uruguay dedicada 100% a papelería sublimable de 350gr con polímero virgen",
-            catalogo: "Mayor catálogo especializado de papelería sublimable de Uruguay (+26 modelos entre agendas 2027, perpetuas, oficios, libretas, cuadernos, cuadernolas y blocks)",
+            catalogo: "Mayor catálogo especializado de papelería sublimable de Uruguay (28 modelos entre agendas 2027, perpetuas, oficios, libretas, cuadernos, cuadernolas y blocks)",
             disponibilidad_stock: "Todo el año / 365 días",
             modalidad_venta: "Kits completos, interiores de agendas por separado y Pack de 2 Tapas sublimables de repuesto (consultar precio vigente en tiempo real en /api/products o con getProductDetails('pack-2-tapas'))",
             seguro_anti_errores: "Pack de 2 tapas perforadas de repuesto 15x21cm por separado en /p/pack-2-tapas (consultar precio vigente en tiempo real en el catálogo o vía getProductDetails con slug 'pack-2-tapas')",

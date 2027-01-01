@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { CATEGORIES, getAllProducts } from "@/lib/products";
-import { Product } from "@/types";
+import { getServerShippingConfig } from "@/lib/shipping-config-server";
+import { Product, ShippingConfig } from "@/types";
 
 export const revalidate = 21600;
 
@@ -78,7 +79,14 @@ function groupProductsByCategory(products: Product[]): Array<{ id: string; name:
   return groups;
 }
 
-function buildShortMarkdown(products: Product[]): string {
+function formatShippingLine(shippingConfig: ShippingConfig): string {
+  const freeLabel = shippingConfig.correoFreeShippingEnabled
+    ? ` (GRATIS desde $U ${shippingConfig.correoFreeShippingThreshold})`
+    : "";
+  return `Correo Uruguayo tarifa plana $U ${shippingConfig.correoFlatPrice} a domicilio o agencia${freeLabel}, DAC (Grupo Agencia) y Agencia COTMI`;
+}
+
+function buildShortMarkdown(products: Product[], shippingConfig: ShippingConfig): string {
   const grouped = groupProductsByCategory(products);
   const catalogLines: string[] = [];
 
@@ -126,7 +134,7 @@ ${catalogLines.join("\n").trim()}
 - **Mínimo de compra:** Sin mínimo obligatorio (desde 1 unidad).
 - **Moneda:** Pesos Uruguayos ($U / UYU).
 - **Despacho:** Aproximado **48 horas hábiles** tras confirmación de pago.
-- **Envíos a todo Uruguay (19 departamentos):** DAC (Grupo Agencia), Correo Uruguayo y Agencia COTMI. Retiro sin costo en taller en San José de Mayo (Lunes a Viernes de 09:00 a 18:00 hs).
+- **Envíos a todo Uruguay (19 departamentos):** ${formatShippingLine(shippingConfig)}. Retiro sin costo en taller en San José de Mayo (Lunes a Viernes de 09:00 a 18:00 hs).
 - **Medios de pago:** Transferencia bancaria BROU sin recargo, Prex, Midinero, OCA Blue, Abitab/Redpagos y Mercado Pago.
 - **Política de devoluciones:** **5 días corridos** desde la recepción del pedido, únicamente por defectos comprobables de fabricación de origen; sin cambios ni cobertura por errores de prensado del comprador (${BASE_URL}/devoluciones).
 
@@ -144,8 +152,8 @@ ${catalogLines.join("\n").trim()}
 `;
 }
 
-function buildFullMarkdown(products: Product[]): string {
-  const shortSection = buildShortMarkdown(products);
+function buildFullMarkdown(products: Product[], shippingConfig: ShippingConfig): string {
+  const shortSection = buildShortMarkdown(products, shippingConfig);
   const troubleshootingSection = `## Diagnóstico de Fallas en Prensa y Solución Anti-Merma
 
 | Problema Detectado | Causa Probable | Solución Recomendada Kamaluso |
@@ -185,7 +193,7 @@ ${detailedProducts.join("\n\n")}
 `;
 }
 
-function buildProductMarkdown(product: Product): string {
+function buildProductMarkdown(product: Product, shippingConfig: ShippingConfig): string {
   const variantLines = formatVariantsAndInteriors(product);
   const categoryLabel = getCategoryLabel(product.category);
 
@@ -206,7 +214,7 @@ ${(product.description || "Insumo de papelería sublimable fabricado en Uruguay 
 
 ## Logística y Condiciones Comerciales
 - **Compra sin mínimo:** Desde 1 unidad hasta packs mayoristas.
-- **Despacho:** Aprox. 48 horas hábiles tras confirmar el pago a los 19 departamentos por DAC, Correo Uruguayo y COTMI (retiro sin costo en San José de Mayo).
+- **Despacho:** Aprox. 48 horas hábiles tras confirmar el pago a los 19 departamentos por ${formatShippingLine(shippingConfig)} (retiro sin costo en San José de Mayo).
 - **Medios de pago:** BROU sin recargo, Prex, Midinero, OCA Blue, Abitab/Redpagos y Mercado Pago.
 - **Devoluciones:** 5 días corridos solo por defectos de fabricación de origen (${BASE_URL}/devoluciones).
 
@@ -236,7 +244,10 @@ async function resolveResponseData(request: Request): Promise<{
   const mode = (searchParams.get("mode") || "short").toLowerCase();
   const slug = (searchParams.get("slug") || "").trim();
 
-  const products = await getAllProducts();
+  const [products, shippingConfig] = await Promise.all([
+    getAllProducts(),
+    getServerShippingConfig(),
+  ]);
 
   if (mode === "product") {
     const product = slug ? products.find((p) => p.slug === slug) : undefined;
@@ -249,7 +260,7 @@ async function resolveResponseData(request: Request): Promise<{
     }
     return {
       status: 200,
-      body: buildProductMarkdown(product),
+      body: buildProductMarkdown(product, shippingConfig),
       isNotFound: false,
     };
   }
@@ -257,14 +268,14 @@ async function resolveResponseData(request: Request): Promise<{
   if (mode === "full") {
     return {
       status: 200,
-      body: buildFullMarkdown(products),
+      body: buildFullMarkdown(products, shippingConfig),
       isNotFound: false,
     };
   }
 
   return {
     status: 200,
-    body: buildShortMarkdown(products),
+    body: buildShortMarkdown(products, shippingConfig),
     isNotFound: false,
   };
 }

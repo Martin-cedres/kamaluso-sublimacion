@@ -1,12 +1,16 @@
 import React from "react";
 import Link from "next/link";
 import { Metadata } from "next";
-import { Flame, ShieldCheck, HelpCircle, CheckCircle2, ArrowRight, AlertTriangle, Sparkles, BookOpen, Layers } from "lucide-react";
+import { Flame, ShieldCheck, HelpCircle, CheckCircle2, ArrowRight, AlertTriangle, Sparkles, BookOpen, Layers, ShoppingBag } from "lucide-react";
+import { getAllProducts } from "@/lib/products";
+import { Product } from "@/types";
+
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "Cómo Sublimar Tapas 350gr (170ºC / 120s) | Kamaluso",
+  title: "Cómo Sublimar Tapas 350gr: 170ºC / 120s sin Curvar | Kamaluso",
   description:
-    "Guía técnica oficial para sublimar tapas de cartón cristal 350gr en prensa plana: 170ºC–180ºC por 120s, presión media-alta y enfriado bajo peso plano.",
+    "Guía técnica oficial para sublimar tapas 350gr en prensa plana: 170ºC–180ºC por 120s, enfriado bajo peso plano, solución de errores y repuestos desde $U 20.",
   alternates: {
     canonical: "https://www.kamaluso.com/guia-sublimacion-papeleria",
   },
@@ -127,7 +131,20 @@ const jsonLdFaqTroubleshooting = {
   ]
 };
 
-export default function GuiaSublimacionPage() {
+export default async function GuiaSublimacionPage() {
+  const products = await getAllProducts();
+  const productMap = new Map<string, Product>();
+  products.forEach((p) => {
+    if (p?.slug) productMap.set(p.slug, p);
+  });
+  const getPrice = (slug: string, fallback: number): number => {
+    const prod = productMap.get(slug);
+    return prod && typeof prod.price === "number" && !isNaN(prod.price) ? prod.price : fallback;
+  };
+  const pack2TapasPrice = getPrice("pack-2-tapas", 20);
+  const cartulinaPrice = getPrice("cartulina-sublimable-x10", 145);
+  const agendaSemanalPrice = getPrice("agenda-sublimable-semanal", 175);
+
   return (
     <div className="max-w-5xl mx-auto px-4 py-10 sm:py-16 space-y-12">
       {/* Schemas HowTo y FAQPage */}
@@ -153,6 +170,59 @@ export default function GuiaSublimacionPage() {
           Tiempos, temperaturas exactas y el método definitivo de taller para lograr colores intensos, nitidez fotográfica y evitar que las tapas se doblen o curven.
         </p>
       </div>
+
+      {/* Bloque CTA Comercial Compacto con Precios Reales */}
+      <section
+        aria-label="Insumos recomendados para sublimar"
+        className="bg-white rounded-3xl p-5 sm:p-6 border border-brand-200/80 shadow-sm space-y-4"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <ShoppingBag className="w-5 h-5 text-brand-600 flex-shrink-0" />
+            <h2 className="text-base sm:text-lg font-black text-slate-900">
+              Insumos directos de fábrica listos para prensa plana (sin mínimo)
+            </h2>
+          </div>
+          <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full w-fit">
+            Stock todo el año • {products.length} modelos
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <Link
+            href="/p/pack-2-tapas"
+            className="group p-4 rounded-2xl bg-slate-50 hover:bg-brand-50 border border-slate-200 hover:border-brand-300 transition-colors flex flex-col justify-between gap-1.5"
+          >
+            <span className="text-xs font-bold text-amber-700 uppercase tracking-wider">Repuesto anti-merma</span>
+            <span className="font-extrabold text-sm text-slate-900 group-hover:text-brand-700">
+              Pack 2 Tapas 350gr (15x21cm)
+            </span>
+            <span className="text-sm font-black text-brand-700">$U {pack2TapasPrice} <span className="text-xs font-semibold text-slate-500">UYU →</span></span>
+          </Link>
+
+          <Link
+            href="/p/cartulina-sublimable-x10"
+            className="group p-4 rounded-2xl bg-slate-50 hover:bg-brand-50 border border-slate-200 hover:border-brand-300 transition-colors flex flex-col justify-between gap-1.5"
+          >
+            <span className="text-xs font-bold text-brand-700 uppercase tracking-wider">Cartulina A4</span>
+            <span className="font-extrabold text-sm text-slate-900 group-hover:text-brand-700">
+              Cartulina Sublimable x10 (350gr)
+            </span>
+            <span className="text-sm font-black text-brand-700">$U {cartulinaPrice} <span className="text-xs font-semibold text-slate-500">UYU →</span></span>
+          </Link>
+
+          <Link
+            href="/categoria/agendas"
+            className="group p-4 rounded-2xl bg-slate-50 hover:bg-brand-50 border border-slate-200 hover:border-brand-300 transition-colors flex flex-col justify-between gap-1.5"
+          >
+            <span className="text-xs font-bold text-emerald-700 uppercase tracking-wider">Kits completos</span>
+            <span className="font-extrabold text-sm text-slate-900 group-hover:text-brand-700">
+              Agendas Sublimables 2027 y Perpetuas
+            </span>
+            <span className="text-sm font-black text-brand-700">Desde $U {agendaSemanalPrice} <span className="text-xs font-semibold text-slate-500">UYU →</span></span>
+          </Link>
+        </div>
+      </section>
 
       {/* Parámetros Rápidos / Ficha de Taller */}
       <div className="bg-gradient-to-br from-amber-500 to-amber-600 text-white p-6 sm:p-10 rounded-3xl shadow-lg space-y-6">

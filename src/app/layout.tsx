@@ -73,7 +73,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Kamaluso | Insumos y Papelería Sublimable en Uruguay",
     description:
-      "Fabricantes directos en San José con 26 modelos de papelería sublimable y stock todo el año. Kits, interiores por separado y tapas 350gr sin mínimo.",
+      "Fabricantes directos en San José con 28 modelos de papelería sublimable y stock todo el año. Kits, interiores por separado y tapas 350gr sin mínimo.",
     url: "https://www.kamaluso.com",
     siteName: "Kamaluso Sublimación",
     locale: "es_UY",
@@ -97,7 +97,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Kamaluso | Papelería Sublimable Uruguay",
     description:
-      "Fabricantes en San José con 26 modelos de papelería sublimable y stock todo el año. Kits, interiores y tapas 350gr de repuesto sin mínimo.",
+      "Fabricantes en San José con 28 modelos de papelería sublimable y stock todo el año. Kits, interiores y tapas 350gr de repuesto sin mínimo.",
     images: ["https://www.kamaluso.com/agenda_fondo_kamaluso.jpg"],
   },
   robots: {

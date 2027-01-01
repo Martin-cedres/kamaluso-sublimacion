@@ -4,9 +4,9 @@ import Image from "next/image";
 import { ShieldCheck, Heart, Sparkles, Truck, CheckCircle2, Instagram, ExternalLink, Layers, Award, Flame } from "lucide-react";
 
 export const metadata = {
-  title: "Sobre Nosotros | Kamaluso Papelería Sublimable",
+  title: "Kamaluso San José | Fábrica de Papelería Sublimable UY",
   description:
-    "Fabricantes directos de insumos de papelería sublimable en Ramón Massini 136, San José de Mayo, Uruguay. Tapas 350gr e interiores con envíos a los 19 departamentos.",
+    "Fabricantes directos en San José de Mayo: 28 modelos de papelería sublimable, stock los 365 días, sin mínimo y envíos a todo Uruguay (Correo $U 250 / gratis desde $U 4.000).",
   alternates: {
     canonical: "https://www.kamaluso.com/sobre-nosotros",
   },
@@ -98,7 +98,7 @@ export default function SobreNosotrosPage() {
             Papelería para sublimadores y revendedores
           </h2>
           <p>
-            Somos fabricantes directos y especialistas en papelería sublimable ubicados en <strong className="text-slate-900">San José de Mayo, Uruguay</strong>, con <strong className="text-slate-900">el mayor catálogo del país (26 modelos especializados)</strong> y <strong className="text-slate-900">stock disponible los 365 días del año</strong> (<strong className="text-slate-900">agendas 2027, perpetuas, libretas, planners, blocks, recetarios y cuadernos</strong>). Despachamos rápidamente a los 19 departamentos sin mínimos de compra.
+            Somos fabricantes directos y especialistas en papelería sublimable ubicados en <strong className="text-slate-900">San José de Mayo, Uruguay</strong>, con <strong className="text-slate-900">el mayor catálogo del país (28 modelos especializados)</strong> y <strong className="text-slate-900">stock disponible los 365 días del año</strong> (<strong className="text-slate-900">agendas 2027, perpetuas, libretas, planners, blocks, recetarios y cuadernos</strong>). Despachamos rápidamente a los 19 departamentos sin mínimos de compra.
           </p>
           <p>
             Diseñamos cada artículo pensando en <strong className="text-slate-900">colegas sublimadores, imprentas y talleres creativos</strong>. Además de kits completos listos para armar, ofrecemos venta modular: podés pedir <strong className="text-slate-900">interiores de agendas por separado</strong> o reponer únicamente el{" "}
@@ -123,7 +123,7 @@ export default function SobreNosotrosPage() {
 
           <div className="flex items-center gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-100">
             <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
-            <span className="text-sm font-semibold text-slate-800">Mayor catálogo (26 modelos) y stock los 365 días</span>
+            <span className="text-sm font-semibold text-slate-800">Mayor catálogo (28 modelos) y stock los 365 días</span>
           </div>
 
           <div className="flex items-center gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-100">
@@ -174,7 +174,7 @@ export default function SobreNosotrosPage() {
               </div>
               <h4 className="font-bold text-sm text-slate-900">Mayor Catálogo y Stock 365 Días</h4>
               <p className="text-xs text-slate-600 leading-relaxed">
-                26 modelos especializados con stock todo el año como fabricantes directos y venta sin mínimo de compra desde 1 unidad.
+                28 modelos especializados con stock todo el año como fabricantes directos y venta sin mínimo de compra desde 1 unidad.
               </p>
             </div>
           </div>

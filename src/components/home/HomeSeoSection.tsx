@@ -28,7 +28,7 @@ export function HomeSeoSection() {
             Fabricantes directos de insumos para sublimación y talleres
           </h2>
           <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-            En <strong>Kamaluso</strong> somos fabricantes directos con <strong>el mayor catálogo de papelería sublimable en Uruguay (26 modelos especializados)</strong> y stock continuo todo el año. Abastecemos a emprendedores y talleres con kits completos listos para estampar y armar, interiores de agendas por separado y tapas de 350g con polímero virgen (incluyendo repuestos sueltos para cero desperdicio).
+            En <strong>Kamaluso</strong> somos fabricantes directos con <strong>el mayor catálogo de papelería sublimable en Uruguay (28 modelos especializados)</strong> y stock continuo todo el año. Abastecemos a emprendedores y talleres con kits completos listos para estampar y armar, interiores de agendas por separado y tapas de 350g con polímero virgen (incluyendo repuestos sueltos para cero desperdicio).
           </p>
         </div>
 
@@ -60,7 +60,7 @@ export function HomeSeoSection() {
             </div>
             <h3 className="font-bold text-sm sm:text-base text-slate-900">El Mayor Catálogo y Stock Todo el Año</h3>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              26 formatos y modelos especializados en papelería sublimable con stock continuo los 365 días del año y venta por mayor y menor sin mínimo de compra.
+              28 formatos y modelos especializados en papelería sublimable con stock continuo los 365 días del año y venta por mayor y menor sin mínimo de compra.
             </p>
           </div>
         </div>
@@ -94,7 +94,7 @@ export function HomeSeoSection() {
                 <tr>
                   <td className="py-2.5 pr-3 font-semibold text-slate-900">Especialización y Catálogo</td>
                   <td className="py-2.5 px-3 bg-brand-50/30 font-medium">
-                    100% papelería sublimable (26 modelos especializados)
+                    100% papelería sublimable (28 modelos especializados)
                   </td>
                   <td className="py-2.5 pl-3 text-slate-600">
                     Multi-rubro con surtido acotado
@@ -211,7 +211,7 @@ export function HomeSeoSection() {
             Envíos diarios a Montevideo y todo el interior
           </h3>
           <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
-            Desde nuestro taller en <strong>San José de Mayo</strong> realizamos envíos a todo Uruguay mediante <strong>DAC (Grupo Agencia), Correo Uruguayo y Agencia COTMI</strong> con embalaje reforzado anti-golpes.
+            Desde nuestro taller en <strong>San José de Mayo</strong> realizamos envíos a todo Uruguay mediante <strong>Correo Uruguayo ($U 250 tarifa única domicilio o agencia · gratis desde $U 4.000), DAC (Grupo Agencia) y Agencia COTMI</strong> con embalaje reforzado anti-golpes.
           </p>
         </div>
 
