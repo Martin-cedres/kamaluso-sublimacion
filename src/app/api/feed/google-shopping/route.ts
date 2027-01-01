@@ -24,6 +24,11 @@ const CLEAN_FEED_IMAGE_SLUGS = new Set<string>([
   "planner-verde",
   "block-sublimable-10x15cm-con-renglones",
   "manicurista-perpetua",
+  "cartulina-sublimable-x10",
+  "cuaderno",
+  "cuadernola-21x30-sublimable",
+  "libreta-sublimable-tamano-15x21-cm",
+  "recetario-infantil",
 ]);
 
 function buildFeedDescriptionSuffix(totalModels: number): string {
